@@ -36,7 +36,7 @@ export function beams(): Beam[] {
     // In each place's yard, in front of its building, where nothing stands in the way.
     { id: "design", href: "/design", name: "Design", count: count("design"), line: countLine(count("design"), "project"), x: at("design").x - 0.5, z: at("design").z + 8.5 },
     { id: "code", href: "/code", name: "Code", count: count("code"), line: countLine(count("code"), "build"), x: at("code").x - 3.5, z: at("code").z + 9 },
-    { id: "events", href: "/events", name: "Events", count: count("events"), line: countLine(count("events"), "event"), x: at("events").x - 4, z: at("events").z + 2 },
+    { id: "events", href: "/events", name: "Leadership", count: count("events"), line: countLine(count("events"), "thing"), x: at("events").x - 4, z: at("events").z + 2 },
     {
       id: "clubs",
       href: "/events",

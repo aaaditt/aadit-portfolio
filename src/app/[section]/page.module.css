@@ -27,6 +27,8 @@
     width: min(62vw, 64rem);
     max-height: calc(100dvh - 4.6rem - 6.5rem);
     padding: 1.6rem 1.8rem 1.8rem;
+    /* Solid, so pictures and numbers are not read over the world behind. */
+    background: var(--panel-staged);
   }
 }
 

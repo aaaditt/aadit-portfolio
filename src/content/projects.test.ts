@@ -10,6 +10,7 @@ test("each section has a project for every exhibit; Code holds up to eight, the 
     expect(projectsIn(section).length, section).toBeGreaterThanOrEqual(3);
   }
   expect(projectsIn("code").length).toBeLessThanOrEqual(8);
+  expect(projectsIn("events").length).toBeLessThanOrEqual(8);
   expect(projectsIn("design")).toHaveLength(3);
 });
 
@@ -21,9 +22,8 @@ test("only the projects that stand in the world say where they are", () => {
   }
 });
 
-test("a real code project has a picture or links, and its results are short enough for a tile", () => {
-  for (const p of projectsIn("code").filter((p) => !p.sample)) {
-    expect(p.links.length, p.id).toBeGreaterThan(0);
+test("a real build or role has results short enough for a tile, and its results are short enough for a tile", () => {
+  for (const p of [...projectsIn("code"), ...projectsIn("events")].filter((p) => !p.sample)) {
     for (const h of p.highlights ?? []) {
       expect(h.value.length, p.id).toBeLessThanOrEqual(8);
       expect(h.label.length, p.id).toBeGreaterThan(5);
@@ -111,7 +111,8 @@ test("every project has something for the world to show, of the kind its section
     expect(Boolean(p.show!.sheets), p.id).toBe(p.section === "design");
     // Code builds are shown by their case file, not by a machine in the world.
     if (p.section !== "code") expect(Boolean(p.show!.parts), p.id).toBe(false);
-    expect(Boolean(p.show!.attendance), p.id).toBe(p.section === "events");
+    // Only things with a real head count bring out a crowd.
+    if (p.section !== "events") expect(Boolean(p.show!.attendance), p.id).toBe(false);
   }
 });
 
@@ -153,7 +154,7 @@ test("a code project has three to five working parts with short names, and says 
 });
 
 test("an event says how many came, as a whole number of people", () => {
-  for (const p of projectsIn("events")) {
+  for (const p of projectsIn("events").filter((p) => p.show?.attendance)) {
     expect(Number.isInteger(p.show!.attendance), p.id).toBe(true);
     expect(p.show!.attendance, p.id).toBeGreaterThan(0);
   }

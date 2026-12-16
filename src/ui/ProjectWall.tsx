@@ -40,6 +40,11 @@ export function ProjectWall({ projects, base }: { projects: Project[]; base: str
             <span className={styles.body}>
               {p.event && <span className={styles.event}>{p.event}</span>}
               <span className={styles.name}>{p.title}</span>
+              {!p.lead && p.highlights?.[0] && (
+                <span className={styles.kicker}>
+                  <strong>{p.highlights[0].value}</strong> {p.highlights[0].label}
+                </span>
+              )}
               <span className={styles.outcome}>{p.lead ? p.outcome : p.blurb}</span>
               {p.lead && p.highlights && (
                 <span className={styles.numbers}>

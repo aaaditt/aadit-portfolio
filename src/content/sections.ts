@@ -28,7 +28,7 @@ export const SECTIONS: Section[] = [
     label: "Home",
     href: "/",
     title: "Aadit",
-    blurb: "Design, code and events.",
+    blurb: "Design, code, leadership and teaching.",
     // A little closer than the whole valley, so he is not lost in it, with the camp round him.
     camera: { position: [8.1, 14, 46], target: [0, 9.5, 10] },
   },
@@ -53,11 +53,12 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "events",
-    label: "Events",
+    label: "Leadership",
     href: "/events",
-    title: "The Grounds",
-    blurb: "Events I've run, and the clubs I'm part of.",
-    line: "Pick an event!",
+    title: "Leadership & teaching",
+    blurb: "What I've taught, the games I've built for club events, and the roles I hold.",
+    line: "Pick one!",
+    layout: "wall",
     camera: { position: [4.2, 19.5, 3.5], target: [1, 5, -20] },
   },
   {

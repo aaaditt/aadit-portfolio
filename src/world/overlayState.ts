@@ -10,7 +10,7 @@ export const flight = { progress: 0 };
 export const mapLabels: { text: string; x: number; y: number }[] = [
   { text: "Design", x: 0, y: 0 },
   { text: "Code", x: 0, y: 0 },
-  { text: "Events", x: 0, y: 0 },
+  { text: "Leadership", x: 0, y: 0 },
   { text: "About", x: 0, y: 0 },
 ];
 

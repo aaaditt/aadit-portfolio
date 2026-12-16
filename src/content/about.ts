@@ -63,7 +63,7 @@ const ASKS: Ask[] = [
     id: "done",
     chip: "What have you done?",
     says: "It's all down there.",
-    answer: "Design, code and events. Each has its own place in the valley, and a beam of light shows how much is there: pick one to go and look.",
+    answer: "Design, code, and leading and teaching. Each has its own place in the valley, and a beam of light shows how much is there: pick one to go and look.",
   },
   {
     id: "earned",
@@ -134,7 +134,7 @@ export type Club = {
 };
 
 export const CLUBS: Club[] = [
+  { id: "acm", name: "ACM BPDC", role: "Technical Executive", when: "2026 to now", colour: "#1e88c9" },
   { id: "ieee", name: "IEEE BITS Dubai", role: "Creative Executive", when: "2024 to now", colour: "#4f86c6" },
-  { id: "club-2", name: "A placeholder club", role: "A role there", when: "2025", colour: "#c8553d", sample: true },
-  { id: "club-3", name: "A placeholder society", role: "A role there", when: "2024", colour: "#e8c15a", sample: true },
+  { id: "bsf", name: "BITS Sports Festival", role: "Creative Executive, badminton", when: "2024 to now", colour: "#e58f3c" },
 ];

@@ -13,7 +13,7 @@ test("each beam's tag says how many there really are, from the data, in words", 
   expect(countLine(3, "project")).toBe("3 projects");
   for (const b of beams()) expect(b.line).toMatch(/^\d+ \w+/);
   // The clubs beam also carries his standing role.
-  expect(beams().find((b) => b.id === "clubs")!.role).toMatch(/IEEE/);
+  expect(beams().find((b) => b.id === "clubs")!.role).toMatch(/ACM/);
 });
 
 test("more work means a taller beam, within limits", () => {

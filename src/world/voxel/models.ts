@@ -307,7 +307,7 @@ export function grounds(): { solid: Box[]; glow: Box[] } {
       b(3.35, 1.1, 1.35, 1.3, 0.12, 1.3, K.woodD),
     ],
     glow: [
-      ...place(pixelText("EVENTS", 0.16, K.yellow), [0, 4.45, -2.68]),
+      ...place(pixelText("LEAD", 0.16, K.yellow), [0, 4.45, -2.68]),
       // bulbs along the top of the sign
       ...Array.from({ length: 8 }, (_, i) => b(-2.07 + i * 0.56, 6.07, -2.62, 0.22, 0.22, 0.12, i % 2 ? K.fire : K.white)),
       ...place(pixelText("OPEN", 0.12, K.yellow), [-9.5, 2.05, 3.62]),

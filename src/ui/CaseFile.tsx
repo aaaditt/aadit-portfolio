@@ -43,21 +43,13 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
           </p>
         </div>
         {links.length > 0 && (
-          <p className={page.links} style={{ marginTop: 0 }}>
+          <p className={styles.caseLinks}>
             {links.map((link) => (
               <ProjectLink key={link.label} link={link} />
             ))}
           </p>
         )}
       </div>
-      <a className={styles.caseShot} href={links[0]?.href ?? undefined} target="_blank" rel="noreferrer" aria-label={links[0] ? `${links[0].label}: ${project.title}` : undefined}>
-        {project.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.cover} alt={`${project.title}, as it looks live`} />
-        ) : (
-          <ProjectThumb project={project} />
-        )}
-      </a>
       {project.highlights && project.highlights.length > 0 && (
         <ul className={styles.tiles} aria-label="Results">
           {project.highlights.map((h) => (
@@ -68,10 +60,18 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
           ))}
         </ul>
       )}
+      <p className={`${styles.outcomeLine} ${styles.caseOutcome}`}>{project.outcome}</p>
+      <a className={styles.caseShot} href={links[0]?.href ?? undefined} target="_blank" rel="noreferrer" aria-label={links[0] ? `${links[0].label}: ${project.title}` : undefined}>
+        {project.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.cover} alt={`${project.title}, as it looks live`} />
+        ) : (
+          <ProjectThumb project={project} />
+        )}
+      </a>
       <div className={styles.caseBody}>
         <div className={styles.caseText}>
           <p>{project.blurb}</p>
-          <p className={styles.outcomeLine}>{project.outcome}</p>
         </div>
         <div>
           <dl className={page.stats} style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
