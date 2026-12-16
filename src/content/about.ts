@@ -14,9 +14,9 @@ export const ABOUT: { intro: string; facts: { label: string; text: string }[]; s
   intro: "I design and build software, end to end.",
   facts: [
     { label: "Based in", text: "Dubai, UAE" },
-    { label: "Studying", text: "B.Tech Computer Science at BITS Pilani Dubai, 2024 to 2028" },
+    { label: "Studying", text: "Computer Science at BITS Pilani Dubai" },
     { label: "Roles", text: "Freelance data scientist at CSP Solutions, after interning there on AI agents; Technical Executive at ACM BPDC; Creative Executive for IEEE and the BITS Sports Festival; freelance graphic designer since 2023" },
-    { label: "Outside work", text: "Badminton, played competitively since I was eight" },
+    { label: "Focus", text: "AI agents and data systems, full-stack and real-time web apps, and product design" },
   ],
   sample: false,
 };
@@ -33,11 +33,11 @@ export const contactsReady = () => CONTACTS.filter((c) => c.value !== "");
 /** Where a contact leads: a new message for email, its page otherwise. */
 export const contactHref = (contact: Contact) => (contact.id === "email" ? `mailto:${contact.value}` : contact.value);
 
-/** His own words about himself, carried over from his earlier portfolio. */
+/** How he introduces himself: who he is, where, and what he works on. Kept to his work. */
 export const STORY = [
-  "I'm a third-year CS student based in Dubai. I play badminton, I think too much, and I care about people more than you'd expect from someone who spends this much time staring at a screen.",
-  "I came to Dubai for university, for a fresh start, and somewhere between late nights and half-finished ideas I found something that felt right. Not just coding: building. There's a difference.",
-  "I'm not one thing. I pick things up fast, get genuinely obsessed, build something out of it, and move to the next thing carrying everything I learned.",
+  "I'm Aadit, a Computer Science student at BITS Pilani Dubai. I design and build software end to end: AI agents, data tools and real-time apps that real people use.",
+  "I'm based in Dubai, UAE. I work as a freelance data scientist at CSP Solutions, where I first interned building AI agents, and as Technical Executive at ACM BPDC I build and run the tech behind campus events.",
+  "What drives me is shipping: taking an idea from a sketch to something people use, measuring how it does, and making it better. This portfolio is that work, one place in the valley at a time.",
 ];
 
 /** A CV to hand over, as a file in /public (for example "/aadit-cv.pdf"). Empty until there is one. */

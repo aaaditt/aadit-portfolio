@@ -2,6 +2,7 @@ import Link from "next/link";
 import { liveLinks, neighbours, type Project } from "@/content/projects";
 import type { Section } from "@/content/sections";
 import { Card } from "./Card";
+import { LoopVideo } from "./LoopVideo";
 import { ProjectThumb } from "./ProjectThumb";
 import { WorkingAt } from "./WorkingAt";
 import page from "@/app/[section]/page.module.css";
@@ -61,14 +62,20 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
         </ul>
       )}
       <p className={`${styles.outcomeLine} ${styles.caseOutcome}`}>{project.outcome}</p>
-      <a className={styles.caseShot} href={links[0]?.href ?? undefined} target="_blank" rel="noreferrer" aria-label={links[0] ? `${links[0].label}: ${project.title}` : undefined}>
-        {project.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.cover} alt={`${project.title}, as it looks live`} />
-        ) : (
-          <ProjectThumb project={project} />
-        )}
-      </a>
+      {project.video ? (
+        <div className={styles.caseShot}>
+          <LoopVideo src={project.video} poster={project.cover} label={`${project.title}: the promo video`} controls />
+        </div>
+      ) : (
+        <a className={styles.caseShot} href={links[0]?.href ?? undefined} target="_blank" rel="noreferrer" aria-label={links[0] ? `${links[0].label}: ${project.title}` : undefined}>
+          {project.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={project.cover} alt={`${project.title}, as it looks live`} />
+          ) : (
+            <ProjectThumb project={project} />
+          )}
+        </a>
+      )}
       <div className={styles.caseBody}>
         <div className={styles.caseText}>
           <p>{project.blurb}</p>
@@ -87,6 +94,19 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
           <WorkingAt project={project} />
         </div>
       </div>
+      {project.gallery && project.gallery.length > 0 && (
+        <ul className={styles.gallery} aria-label="More pictures">
+          {project.gallery.map((shot) => (
+            <li key={shot.src}>
+              <figure>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shot.src} alt={shot.caption} loading="lazy" />
+                <figcaption>{shot.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
       <nav className={page.pager} aria-label="More projects">
         <Link href={`${section.href}/${previous.id}`} className={page.pageLink}>
           <span aria-hidden="true">◀</span> {previous.title}

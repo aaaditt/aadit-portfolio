@@ -73,6 +73,10 @@ export type Project = {
   highlights?: { value: string; label: string }[];
   /** A few short lines on what was built and how, shown in its case file under the blurb. */
   details?: string[];
+  /** A video that plays, silent and looping, in place of the cover picture. */
+  video?: string;
+  /** More pictures for its case file, each with a short caption. */
+  gallery?: { src: string; caption: string }[];
   /** A line that must be shown with it, such as a disclaimer. */
   notice?: string;
   /** Without it, he simply works at the exhibit. */
@@ -176,22 +180,34 @@ export const PROJECTS: Project[] = [
     id: "meccha-campus",
     section: "code",
     title: "Meccha Campus",
-    blurb: "A real-time multiplayer 3D hide-and-seek game on a virtual BITS Dubai campus, built solo in 2.5 weeks.",
-    outcome: "193 players, 683 hunts and 11,251 finds in a 36-hour campus event, after load-testing to 300 concurrent players.",
-    role: "Solo designer and developer",
-    team: "Solo, for ACM BPDC",
+    blurb: "The viral Meccha Chameleon idea, played on our own campus: paint yourself into 360° photos and hide.",
+    outcome: "193 students hid and hunted across our campus for 36 hours: 683 hunts and 11,251 characters found.",
+    role: "Solo designer and developer, and the event's tech lead",
+    team: "Solo build, for ACM BPDC",
     status: "Shipped",
-    tools: ["React 19", "Node.js", "PostgreSQL", "Three.js", "WebSockets", "Google sign-in"],
+    tools: ["React 19", "Node.js", "PostgreSQL", "Three.js", "Insta360 360° photos", "Google sign-in"],
     year: 2026,
-    event: "ACM BPDC, October 2026",
+    event: "ACM BPDC, 6 and 7 October 2026",
     highlights: [
-      { value: "193", label: "players in a 36-hour campus event" },
-      { value: "11,251", label: "finds across 683 hunts" },
-      { value: "300", label: "concurrent players in the load test" },
+      { value: "193", label: "students made a character and hid on campus" },
+      { value: "11,251", label: "characters found across 683 hunts" },
+      { value: "7", label: "real campus spots, shot in 360° on an Insta360" },
+      { value: "22", label: "players came back for 10 or more hunts" },
     ],
     details: [
-      "Built solo in 2.5 weeks for ACM's October event, with 127 automated tests, 26 browser tests, anti-cheat and Google sign-in.",
-      "After the event I analysed the real play data and redesigned scoring with Bayesian-style shrinkage, so busy and quiet locations score fairly.",
+      "Inspired by the viral game Meccha Chameleon, with our own artwork. I photographed seven real places on campus in 360° with an Insta360 camera, from the front gate to the mechanical lab, and stitched them into panoramas you drag, or tilt your phone, to look around.",
+      "Everyone played both sides. To hide, you made a character and painted a small figure in a built-in paint studio until it blended into the photo. To hunt, you searched everyone else's spots and shot what you found: ten minutes, three wrong shots, and a new hunt every hour.",
+      "The hourly hunts kept the campus playing for two days: about four hunts per hunter, 22 people back ten times or more, and one player who found 161 of about 174 hidden characters. A final reveal showed every hiding spot, and everyone you missed glowed red.",
+      "Built solo in 2.5 weeks: university-only Google sign-in, server-checked shots and anti-cheat, a live organiser dashboard, 127 automated and 26 browser tests, and a load test of 300 players at once.",
+      "Afterwards I rebuilt the scoring from the real data, adjusting for how many hunters saw each character, and published a leaderboard with every player's breakdown. I also made the promo video and seven Instagram stories in code, and a real-time 3D follow-up, Meccha Arena.",
+    ],
+    video: "/work/meccha/promo.mp4",
+    gallery: [
+      { src: "/work/meccha/hunt.jpg", caption: "The mechanical lab in 360°. Characters are hiding in it: can you see them?" },
+      { src: "/work/meccha/reveal.jpg", caption: "The reveal: every character hidden in the same view, shown in red." },
+      { src: "/work/meccha/paint.jpg", caption: "Paint-to-hide: a figure painted to match the wall it hides on." },
+      { src: "/work/meccha/found.jpg", caption: "A hunt on a phone: ten minutes, three wrong shots." },
+      { src: "/work/meccha/arena.jpg", caption: "Meccha Arena, the real-time 3D follow-up." },
     ],
     links: [{ label: "Live site", href: "https://meccha-campus.vercel.app" }],
     cover: "/work/meccha-campus.jpg",

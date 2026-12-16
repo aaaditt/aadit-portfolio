@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { highlight } from "@/world/overlayState";
+import { LoopVideo } from "./LoopVideo";
 import { ProjectThumb } from "./ProjectThumb";
 import styles from "./ProjectWall.module.css";
 
@@ -29,7 +30,9 @@ export function ProjectWall({ projects, base }: { projects: Project[]; base: str
             onClick={leave}
           >
             <span className={styles.shot}>
-              {p.cover ? (
+              {p.video ? (
+                <LoopVideo src={p.video} poster={p.cover} label={`${p.title}, in motion`} />
+              ) : p.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.cover} alt="" loading={p.lead ? "eager" : "lazy"} />
               ) : (
