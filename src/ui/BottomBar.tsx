@@ -7,6 +7,7 @@ import { ICON_ROWS, pixels } from "./pixelArt";
 import { sfx } from "@/audio/engine";
 import { SoundToggle } from "./SoundToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { Tips } from "./Tips";
 import styles from "./BottomBar.module.css";
 
 /** The floating bar at the bottom of every page. */
@@ -51,6 +52,7 @@ export function BottomBar() {
           <SoundToggle />
         </li>
       </ul>
+      <Tips />
     </nav>
   );
 }

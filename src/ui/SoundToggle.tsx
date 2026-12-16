@@ -7,7 +7,7 @@ import styles from "./BottomBar.module.css";
 const SPEAKER_ON = ["....#....", "...##...#", "####..#.#", "####.#..#", "####.#..#", "####.#..#", "####..#.#", "...##...#", "....#...."];
 const SPEAKER_OFF = ["....#....", "...##....", "####.#..#", "####..##.", "####..##.", "####.#..#", "####.....", "...##....", "....#...."];
 
-/** Turns the music and sound effects on and off. Sound starts off; the choice is remembered. */
+/** Turns the music and sound effects on and off. Sound starts on; turning it off is remembered. */
 export function SoundToggle() {
   const on = useSound();
   return (

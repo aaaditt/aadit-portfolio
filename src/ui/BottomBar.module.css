@@ -166,3 +166,82 @@
     transition: none;
   }
 }
+
+/* The one-time tip above the bar, pointing down at the Night and Sound buttons at its right end. */
+.tip {
+  position: absolute;
+  right: 0.6rem;
+  bottom: calc(100% + 0.8rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.5rem 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: #1a1206;
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.5);
+  animation: tipIn 0.35s ease both;
+}
+
+.tip p {
+  margin: 0;
+}
+
+.tip b {
+  color: #ffb347;
+  font-weight: 600;
+}
+
+/* The little arrow, over the toggles. */
+.tip::after {
+  content: "";
+  position: absolute;
+  right: 2.6rem;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top-color: #1a1206;
+}
+
+.tipClose {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+@keyframes tipIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* While the tip shows, the two buttons it is about pulse gently. */
+:global(html[data-tips]) .toggle {
+  animation: togglePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes togglePulse {
+  50% {
+    box-shadow: 0 0 0 3px #ffb347;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip,
+  :global(html[data-tips]) .toggle {
+    animation: none;
+  }
+  :global(html[data-tips]) .toggle {
+    box-shadow: 0 0 0 2px #ffb347;
+  }
+}

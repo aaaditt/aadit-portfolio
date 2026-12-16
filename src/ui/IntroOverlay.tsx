@@ -7,6 +7,8 @@ import { BARS_OPEN_AT } from "@/world/landingRule";
 import { flight, hover, mapLabels } from "@/world/overlayState";
 import { isListPage } from "./listPage";
 import { PixelLetter } from "./pixelArt";
+import { Welcome } from "./Welcome";
+import { welcome, useWelcome } from "./welcomeStore";
 import styles from "./IntroOverlay.module.css";
 
 /** If the world has not loaded after this long, show the page anyway. */
@@ -21,6 +23,7 @@ const GIVE_UP_MS = 8000;
  */
 export function IntroOverlay() {
   const state = useIntro();
+  const asking = useWelcome();
   /** On the plain list page there is no world to wait for, so nothing is covered or timed. */
   const plain = isListPage(usePathname());
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
@@ -34,7 +37,8 @@ export function IntroOverlay() {
   useEffect(() => {
     if (plain) return;
     const timer = window.setTimeout(() => {
-      if (intro.get() === "pending") intro.finish();
+      // Not while the welcome card waits for the visitor: the opening plays once they go in.
+      if (intro.get() === "pending" && !welcome.asking()) intro.finish();
     }, GIVE_UP_MS);
     return () => window.clearTimeout(timer);
   }, [plain]);
@@ -88,16 +92,20 @@ export function IntroOverlay() {
   const playing = state === "playing";
 
   return (
-    <div ref={overlay} className={styles.overlay} data-playing={playing} data-loading={state === "pending" && !plain}>
+    <div ref={overlay} className={styles.overlay} data-playing={playing} data-loading={state === "pending" && !plain} data-asking={asking}>
       <div className={styles.cover} aria-hidden={state !== "pending" || plain}>
         <p className={styles.wordmark} aria-label="Aadit">
           {[..."AADIT"].map((letter, i) => (
             <PixelLetter key={i} letter={letter} />
           ))}
         </p>
-        <p className={styles.loading} role="status">
-          Loading world
-        </p>
+        {asking ? (
+          <Welcome />
+        ) : (
+          <p className={styles.loading} role="status">
+            Loading world
+          </p>
+        )}
       </div>
 
       {mapLabels.map((label, i) => (

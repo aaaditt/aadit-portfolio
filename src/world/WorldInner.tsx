@@ -10,6 +10,9 @@ import { OrbitInput } from "./OrbitInput";
 import { Outlines } from "./Outlines";
 import { Scene } from "./Scene";
 import { SoundEvents } from "./SoundEvents";
+import { soundSetting } from "@/audio/soundStore";
+import { shouldGreet } from "@/ui/welcomeRule";
+import { welcome } from "@/ui/welcomeStore";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -53,7 +56,9 @@ export default function WorldInner({ section, project, onOpen }: { section: Sect
   useEffect(() => {
     if (intro.get() !== "pending") return;
     const play = supported && section.id === "home" && !window.matchMedia(REDUCED).matches && !intro.seen();
-    if (play) intro.start();
+    // First, a card asks the visitor in, so their click can switch the sound on for the opening.
+    if (play && shouldGreet(true, soundSetting.stored())) welcome.ask(() => intro.start());
+    else if (play) intro.start();
     else intro.finish();
     // Only the arrival page matters, so this runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps

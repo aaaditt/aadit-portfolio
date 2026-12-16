@@ -63,7 +63,7 @@ export function SoundEvents() {
       // A clatter of knocks as the land comes down, one for each ring of blocks that lands.
       const beat = landingBeat(lastRise.current, rise);
       lastRise.current = rise;
-      if (beat) sfx.duk(beat.ring, beat.accent);
+      if (beat) sfx.duk(beat.step, beat.accent);
       if (!whooshed.current && flight.progress > 0.3) {
         whooshed.current = true;
         sfx.whoosh(4);

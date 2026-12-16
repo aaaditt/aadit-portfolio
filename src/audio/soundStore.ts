@@ -27,13 +27,7 @@ function save(value: boolean) {
 function prepare() {
   if (ready || typeof window === "undefined") return;
   ready = true;
-  let stored: string | null = null;
-  try {
-    stored = localStorage.getItem(SOUND_KEY);
-  } catch {
-    stored = null;
-  }
-  on = initialSound(stored);
+  on = initialSound(stored());
   if (on) {
     const wake = () => {
       window.removeEventListener("pointerdown", wake);
@@ -46,7 +40,17 @@ function prepare() {
   document.addEventListener("visibilitychange", () => engine.pause(document.hidden));
 }
 
+/** The visitor's saved choice, "on" or "off", or null if they have never chosen. */
+function stored(): string | null {
+  try {
+    return localStorage.getItem(SOUND_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export const soundSetting = {
+  stored,
   get() {
     prepare();
     return on;

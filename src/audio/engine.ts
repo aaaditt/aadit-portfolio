@@ -395,19 +395,24 @@ export const sfx = {
     const g = graph;
     if (!g || !playing) return;
     const now = g.ctx.currentTime;
+    // Each knock lands a little to one side, swinging left and right, so the land seems to build all around.
+    const side = g.ctx.createStereoPanner();
+    side.pan.value = (step % 2 === 0 ? -1 : 1) * (0.25 + Math.random() * 0.35);
+    side.connect(g.sfx);
+    window.setTimeout(() => side.disconnect(), 800);
     if (!accent) {
-      // One block among thousands: a tiny, short tick, never quite the same pitch twice.
-      const pitch = 330 * 2 ** ((Math.random() - 0.5) * 3 / 12) * (1 + (step % 7) * 0.03);
-      tone(g, g.sfx, now, pitch * 1.8, pitch, 0.012, 0.045, 0.1 + Math.random() * 0.05, "triangle");
-      noiseBurst(g, g.sfx, now, 0.012, "bandpass", 1800 + Math.random() * 900, 0.1, 1.6);
+      // A soft wooden "tok": a low thump and a short, dull click, never quite the same pitch twice.
+      const pitch = 150 * 2 ** ((Math.random() - 0.5) * 4 / 12) * (1 + (step % 5) * 0.04);
+      tone(g, side, now, pitch * 2.2, pitch, 0.018, 0.09, 0.2, "sine");
+      noiseBurst(g, side, now, 0.018, "bandpass", 900 + Math.random() * 500, 0.12, 2.2);
       return;
     }
-    // Every few rings, a fuller knock, climbing a pentatonic ladder as the valley builds.
+    // Every fourth, a fuller knock that climbs a pentatonic ladder as the valley builds.
     const ladder = [0, 2, 4, 7, 9, 12];
-    const pitch = 196 * 2 ** (ladder[Math.floor(step / 6) % ladder.length] / 12) * (1 + (Math.random() - 0.5) * 0.02);
-    tone(g, g.sfx, now, pitch * 1.9, pitch, 0.025, 0.09, 0.3, "triangle");
-    tone(g, g.sfx, now, pitch * 0.5, pitch * 0.35, 0.05, 0.11, 0.22);
-    noiseBurst(g, g.sfx, now, 0.025, "bandpass", 1400, 0.22, 1.4);
+    const pitch = 196 * 2 ** (ladder[Math.floor(step / 4) % ladder.length] / 12) * (1 + (Math.random() - 0.5) * 0.02);
+    tone(g, side, now, pitch * 1.9, pitch, 0.025, 0.12, 0.3, "triangle");
+    tone(g, side, now, pitch * 0.5, pitch * 0.35, 0.05, 0.16, 0.26);
+    noiseBurst(g, side, now, 0.03, "bandpass", 1200, 0.2, 1.4);
   },
 
 };
