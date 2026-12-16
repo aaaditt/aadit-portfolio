@@ -14,8 +14,8 @@ export const ABOUT: { intro: string; facts: { label: string; text: string }[]; s
   intro: "I design and build software, end to end.",
   facts: [
     { label: "Based in", text: "Dubai, UAE" },
-    { label: "Studying", text: "B.E. Computer Science at BITS Pilani Dubai, 2024 to 2028" },
-    { label: "Roles", text: "Creative Executive at IEEE BITS Dubai, and freelance full-stack development and UI/UX design" },
+    { label: "Studying", text: "B.Tech Computer Science at BITS Pilani Dubai, 2024 to 2028" },
+    { label: "Roles", text: "Technical Executive at ACM BPDC, Creative Executive for IEEE and the BITS Sports Festival, freelance data scientist and designer" },
     { label: "Outside work", text: "Badminton, played competitively since I was eight" },
   ],
   sample: false,
@@ -35,7 +35,7 @@ export const contactHref = (contact: Contact) => (contact.id === "email" ? `mail
 
 /** His own words about himself, carried over from his earlier portfolio. */
 export const STORY = [
-  "I'm a second-year CS student based in Dubai. I play badminton, I think too much, and I care about people more than you'd expect from someone who spends this much time staring at a screen.",
+  "I'm a third-year CS student based in Dubai. I play badminton, I think too much, and I care about people more than you'd expect from someone who spends this much time staring at a screen.",
   "I came to Dubai for university, for a fresh start, and somewhere between late nights and half-finished ideas I found something that felt right. Not just coding: building. There's a difference.",
   "I'm not one thing. I pick things up fast, get genuinely obsessed, build something out of it, and move to the next thing carrying everything I learned.",
 ];
@@ -100,22 +100,25 @@ export type Credential = {
   sample?: boolean;
 };
 
-const sample = (id: string, kind: string, title: string, from: string, when: string): Credential => ({ id, kind, title: `A placeholder ${title}`, from, when, sample: true });
-
+/**
+ * Aadit's real certificates, from C:\Aadit\Personal\certificates (and the badminton results in
+ * his Atlas profile). Newest first within each kind; the kinds' shelves stand in the order below.
+ */
 export const CREDENTIALS: Credential[] = [
-  sample("course-1", "course", "course in interface design", "Coursera", "2025"),
-  sample("course-2", "course", "course in web development", "Coursera", "2025"),
-  sample("course-3", "course", "course in machine learning", "Coursera", "2025"),
-  sample("course-4", "course", "course in data structures", "Coursera", "2024"),
-  sample("course-5", "course", "course in databases", "Coursera", "2024"),
-  sample("course-6", "course", "course in cloud computing", "Coursera", "2026"),
-  sample("sport-1", "sport", "badminton tournament medal", "A sports body", "2024"),
-  sample("sport-2", "sport", "badminton league award", "A sports body", "2023"),
-  sample("sport-3", "sport", "inter-school sports certificate", "A school", "2022"),
-  sample("event-1", "event", "hackathon participation", "A hackathon", "2025"),
-  sample("event-2", "event", "hackathon finalist", "A hackathon", "2025"),
-  sample("event-3", "event", "event volunteer certificate", "IEEE BITS Dubai", "2024"),
-  sample("event-4", "event", "workshop certificate", "A university club", "2024"),
+  { id: "google-ai-professional", kind: "ai", title: "Google AI Professional Certificate (7 courses)", from: "Google, on Coursera", when: "March 2026", link: "https://www.credly.com/go/b9epHuVW" },
+  { id: "anthropic-ai-fluency", kind: "ai", title: "AI Fluency for Students", from: "Anthropic", when: "2026" },
+  { id: "vanderbilt-prompt-engineering", kind: "ai", title: "Prompt Engineering for ChatGPT", from: "Vanderbilt University, on Coursera", when: "December 2025", link: "https://coursera.org/verify/0SJDMM93NJJ7" },
+  { id: "notion-ai", kind: "ai", title: "Notion AI for Beginners: Design a Product Launch", from: "Coursera Project Network", when: "March 2025", link: "https://coursera.org/verify/RKZ46XGDYXOV" },
+  { id: "google-python", kind: "code", title: "Crash Course on Python", from: "Google, on Coursera", when: "April 2026", link: "https://coursera.org/verify/JWBR5UV8STMW" },
+  { id: "nvidia-networking", kind: "code", title: "Introduction to Networking", from: "NVIDIA, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DV1ARCVI8X8J" },
+  { id: "meta-frontend", kind: "code", title: "Introduction to Front-End Development", from: "Meta, on Coursera", when: "July 2025", link: "https://coursera.org/verify/G77WQT7QHFXW" },
+  { id: "figma-framer-portfolio", kind: "design", title: "Design, Build & Publish your Portfolio with Figma & Framer", from: "Skillshare, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DQ6QG146J3JR" },
+  { id: "canva-linkedin-3d", kind: "design", title: "Graphic Design: Pop your LinkedIn with 3D Effect using Canva", from: "Coursera Project Network", when: "March 2026", link: "https://coursera.org/verify/6STHDSXDHB2S" },
+  { id: "canva-resume", kind: "design", title: "Build a Professional Resume using Canva", from: "Coursera Project Network", when: "February 2026", link: "https://coursera.org/verify/UMZE4JR55HMH" },
+  { id: "google-ux-foundations", kind: "design", title: "Foundations of User Experience (UX) Design", from: "Google, on Coursera", when: "February 2026", link: "https://coursera.org/verify/XME62UUMPKTV" },
+  { id: "badminton-university", kind: "sport", title: "Inter-University Badminton Medals", from: "BITS Pilani Dubai", when: "2024" },
+  { id: "badminton-state", kind: "sport", title: "State-Level Badminton Player, Maharashtra", from: "Maharashtra", when: "2019" },
+  { id: "badminton-district", kind: "sport", title: "District-Level Badminton Player, Raigad", from: "Raigad district", when: "2019" },
 ];
 
 /** A club or standing role: one banner on a pole beside the stage at the Grounds. */

@@ -8,6 +8,9 @@ export type Shape = "scroll" | "medal" | "badge" | "frame";
 
 /** The kinds with a name and an object of their own. Any other kind is shown as framed certificates. */
 export const KINDS: Record<string, { title: string; shape: Shape }> = {
+  ai: { title: "AI", shape: "scroll" },
+  code: { title: "Code", shape: "scroll" },
+  design: { title: "Design", shape: "frame" },
   course: { title: "Courses", shape: "scroll" },
   sport: { title: "Sports", shape: "medal" },
   event: { title: "Events", shape: "badge" },
