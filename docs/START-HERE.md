@@ -11,7 +11,7 @@ Aadit's portfolio is a voxel valley in the browser. It is live at https://aadit-
   - frames the world in the space to the left (`wallShift` in `CameraRig.tsx`).
   - Up to 8 per section. Only the first three stand at exhibits in the world.
 - **Events became Leadership & teaching** (2026-12-16). A reviewer agent judged Events weak: Aadit mostly competed in hackathons rather than ran events.
-  - It holds ACM Teach, the Engineering Graphics assistantship, IEEE/BSF, Meccha Campus, the Daily Bugle hunt, the OOP kit and the Cloud workshop.
+  - Retitled **Experience & leadership** (2026-12-16, second pass): the CSP Solutions internship (lead), ACM Teach, the Engineering Graphics assistantship and IEEE/BSF. Meccha Campus moved to the top of Code. The Daily Bugle hunt, the OOP kit, the Cloud workshop, Code Autopsy, freelance graphic design and Mirage were dropped at Aadit's request; caspr and Creaseless were added to Code, and "This portfolio" moved to Design.
   - The id and URL are still `events`; the gate sign reads LEAD.
   - Hackathon builds live in Code, each with its hackathon in `event`.
 - **Code's block machine is gone.** Code projects have `show: {}`. `Machine.tsx` and `Lightbox.tsx` remain, unused, until projects carry `parts` or `sheets` again.

@@ -72,6 +72,8 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
       <div className={styles.caseBody}>
         <div className={styles.caseText}>
           <p>{project.blurb}</p>
+          {project.details?.map((line) => <p key={line}>{line}</p>)}
+          {project.notice && <p className={styles.notice}>{project.notice}</p>}
         </div>
         <div>
           <dl className={page.stats} style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>

@@ -15,7 +15,7 @@ export const ABOUT: { intro: string; facts: { label: string; text: string }[]; s
   facts: [
     { label: "Based in", text: "Dubai, UAE" },
     { label: "Studying", text: "B.Tech Computer Science at BITS Pilani Dubai, 2024 to 2028" },
-    { label: "Roles", text: "Technical Executive at ACM BPDC, Creative Executive for IEEE and the BITS Sports Festival, freelance data scientist and designer" },
+    { label: "Roles", text: "Freelance data scientist at CSP Solutions, after interning there on AI agents; Technical Executive at ACM BPDC; Creative Executive for IEEE and the BITS Sports Festival; freelance graphic designer since 2023" },
     { label: "Outside work", text: "Badminton, played competitively since I was eight" },
   ],
   sample: false,
@@ -63,7 +63,7 @@ const ASKS: Ask[] = [
     id: "done",
     chip: "What have you done?",
     says: "It's all down there.",
-    answer: "Design, code, and leading and teaching. Each has its own place in the valley, and a beam of light shows how much is there: pick one to go and look.",
+    answer: "Design, code, and my work and leadership. Each has its own place in the valley, and a beam of light shows how much is there: pick one to go and look.",
   },
   {
     id: "earned",
