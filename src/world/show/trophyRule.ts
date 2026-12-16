@@ -30,7 +30,7 @@ export const OBJECT_SCALE = 1.9;
 /** How much bigger than on the wall a picked certificate is shown, so it can be read. */
 export const DISPLAY_SCALE = 2.5;
 /** How deep the room runs, front to back: deep enough for the camera to take in the whole wall on a phone. */
-export const DEPTH = 34;
+export const DEPTH = 52;
 /** The camera's lens inside the room: wide, as rooms are filmed. */
 export const ROOM_FOV = 50;
 

@@ -1,28 +1,21 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { sfx } from "@/audio/engine";
-import { CV, asks, type Credential } from "@/content/about";
-import { SECTIONS } from "@/content/sections";
+import { asks, type Credential } from "@/content/about";
 import { say } from "@/world/bubbleStore";
 import { asked, banners, trophies, type Pick } from "@/world/pickStore";
-import { shelves } from "@/world/show/trophyRule";
+import { sheetTo } from "@/world/uiSpace";
 import styles from "./Asks.module.css";
-
-/** Answers that are further down the card: the part of the page each one is in. */
-const BELOW: Record<string, string> = { earned: "certificates", reach: "contact" };
-
-const PLACES = SECTIONS.filter((s) => s.id === "design" || s.id === "code" || s.id === "events");
 
 /**
  * Questions to put to him at the camp. Picking one sends him to whatever answers it (the log by
- * the fire, the signpost, the trophy tent, the mailbox) and shows the answer in full here.
+ * the fire, the signpost, the trophy tent, the mailbox), where he speaks the answer (see Dialogue).
  */
 export function Asks() {
   const list = asks();
   const ask = useSyncExternalStore(asked.subscribe, asked.get, () => "");
-  const chosen = list.find((a) => a.id === ask);
+  const section = useRef<HTMLElement>(null);
 
   // Leaving the page takes the question with it, so the camp settles down again.
   useEffect(
@@ -34,16 +27,8 @@ export function Asks() {
     [],
   );
 
-  // Bring the answer into view when it is in a part of the card further down.
-  useEffect(() => {
-    const target = BELOW[ask];
-    if (!target) return;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(target)?.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
-  }, [ask]);
-
   return (
-    <section className={styles.asks} aria-label="Ask me">
+    <section ref={section} className={styles.asks} aria-label="Ask me" data-keep>
       <h2 className={styles.heading}>Ask me</h2>
       <div className={styles.chips} role="group" aria-label="Questions">
         {list.map((a) => (
@@ -54,32 +39,26 @@ export function Asks() {
             aria-pressed={a.id === ask}
             onClick={() => {
               sfx.click();
+              const asking = asked.get() !== a.id;
               asked.pick(a.id);
+              // On a phone, the sheet drops to a strip with the questions in it, leaving the screen
+              // to him acting out the answer and the box he speaks it in.
+              if (asking && window.innerWidth <= 560) {
+                sheetTo("peek");
+                // Scroll the questions to the top of the strip, just under its handle, once it has settled.
+                const line = () => {
+                  const card = section.current?.closest("main");
+                  const handle = card?.firstElementChild as HTMLElement | null;
+                  if (card && section.current) card.scrollTop = section.current.offsetTop - (handle?.offsetHeight ?? 28) - 6;
+                };
+                line();
+                setTimeout(line, 400);
+              }
             }}
           >
             {a.chip}
           </button>
         ))}
-      </div>
-      <div className={styles.answer} aria-live="polite">
-        {chosen?.answer && <p>{chosen.answer}</p>}
-        {ask === "done" && (
-          <p className={styles.places}>
-            {PLACES.map((place) => (
-              <Link key={place.id} href={place.href} className={styles.place}>
-                {place.title} <span aria-hidden="true">▶</span>
-              </Link>
-            ))}
-          </p>
-        )}
-        {ask === "reach" && <p>The quickest ways are just below.</p>}
-        {ask === "cv" && CV && (
-          <p className={styles.places}>
-            <a href={CV} className={styles.place} download>
-              Download my CV <span aria-hidden="true">▶</span>
-            </a>
-          </p>
-        )}
       </div>
     </section>
   );
@@ -137,23 +116,45 @@ function PickList({ id, heading, rows, store, note, sub = false }: { id?: string
   );
 }
 
-/** His certificates, one list per kind, in the same order as the shelves inside the camp's tent. */
+/**
+ * His certificates as a grid of their pictures, which open full size in the viewer; then his
+ * medals, each of which brings its medal forward on the wall inside the tent.
+ */
 export function Credentials({ list }: { list: Credential[] }) {
+  const picked = useSyncExternalStore(trophies.subscribe, trophies.get, () => "");
+  const framed = list.filter((c) => c.image);
+  const medals = list.filter((c) => !c.image);
   return (
-    <section id="certificates" className={styles.list} aria-label="Certificates">
-      <h2 className={styles.heading}>Certificates</h2>
-      {shelves(list).map((shelf) => (
+    <section id="certificates" aria-label="Certificates">
+      <ul className={styles.thumbs}>
+        {framed.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              className={styles.thumb}
+              aria-pressed={c.id === picked}
+              onClick={() => {
+                sfx.click();
+                trophies.pick(c.id);
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- small static pictures, sized by the grid */}
+              <img src={c.image!.replace("/certs/", "/certs/thumb/")} alt="" loading="lazy" width={480} height={371} />
+              <span className={styles.thumbTitle}>{c.title}</span>
+              <span className={styles.thumbFrom}>{c.from} · {c.when}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {medals.length > 0 && (
         <PickList
-          key={shelf.kind}
           sub
-          heading={shelf.title}
+          heading="Medals"
           store={trophies}
-          rows={shelf.items.map((c) => ({ id: c.id, title: c.title, detail: `${c.from} · ${c.when}`, tag: c.sample ? "Sample" : undefined, href: c.link, image: c.image }))}
+          rows={medals.map((c) => ({ id: c.id, title: c.title, detail: `${c.from} · ${c.when}`, tag: c.sample ? "Sample" : undefined, href: c.link }))}
+          note="Each hangs on the medal wall inside the tent. Pick one to bring it forward."
         />
-      ))}
-      <p className={styles.listNote}>
-        {list.some((c) => c.sample) ? "Each has its place on the walls inside the tent. Samples for now; the real ones are on the way." : "Each one is on the walls inside the tent: pick it to bring it forward."}
-      </p>
+      )}
     </section>
   );
 }

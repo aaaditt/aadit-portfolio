@@ -15,6 +15,7 @@ import { cameraMove, stage } from "./stageStore";
 import { CREDENTIALS } from "@/content/about";
 import { ROOM_FOV, roomCamera, roomSize } from "./show/trophyRule";
 import { ROOM_AT, tent } from "./tentStore";
+import { uiSpace } from "./uiSpace";
 import { riseClock } from "./voxel/Voxels";
 import { groundY } from "./voxel/terrain";
 import { walker } from "./walker";
@@ -77,6 +78,30 @@ type View = { position: [number, number, number]; target: [number, number, numbe
 const CAMP_VIEW: View = { position: [9.2, 12.4, 42.5], target: [0.4, 8.5, 24.5] };
 /** "What have you done?" looks past him and out over the valley. */
 const VALLEY_VIEW: View = { position: [-4, 37, 50], target: [-4, 2, -8] };
+/**
+ * Each other question has its own shot at the camp, along the camp view's line of sight but
+ * closer: on him and whatever answers it (see askStand in show/Camp.tsx and the camp's nodes).
+ */
+const ASK_VIEWS: Record<string, { target: [number, number, number]; closer: number }> = {
+  // The log and the fire, him on the one and the flames beside him.
+  who: { target: [-1.4, 8.6, 25], closer: 0.95 },
+  // The signpost, him beside it.
+  where: { target: [2.2, 8.8, 23.4], closer: 0.9 },
+  // The mailbox, him beside it.
+  reach: { target: [-3.4, 8.6, 26], closer: 0.9 },
+  // The tent's door.
+  cv: { target: [-2, 8.8, 23.2], closer: 0.95 },
+};
+const askViewCache: Record<string, View> = {};
+function askView(ask: string): View | null {
+  const v = ASK_VIEWS[ask];
+  if (!v) return null;
+  if (!askViewCache[ask]) {
+    const along = CAMP_VIEW.position.map((p, i) => (p - CAMP_VIEW.target[i]) * v.closer);
+    askViewCache[ask] = { target: v.target, position: [v.target[0] + along[0], v.target[1] + along[1], v.target[2] + along[2]] };
+  }
+  return askViewCache[ask];
+}
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smoothstep = (a: number, c: number, t: number) => {
@@ -106,6 +131,8 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
   const resting = useRef(0);
   /** During the opening, how far it has handed over to the resting view, 0 to 1. */
   const landing = useRef(0);
+  /** The question being answered at the camp, as of the last frame. */
+  const shownAsk = useRef("");
   /** Whether the camera was inside the trophy tent last frame. */
   const wasInside = useRef(false);
   /** How far the picture is shifted, in pixels, to keep the action clear of the card. */
@@ -121,14 +148,19 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
     /** Where the camera should be, before any turning by the visitor. */
     const aim = () => {
       const ask = section.id === "about" ? asked.get() : "";
-      const view: View = ask === "done" ? VALLEY_VIEW : ask ? CAMP_VIEW : section.camera;
+      const view: View = ask === "done" ? VALLEY_VIEW : (askView(ask) ?? (ask ? CAMP_VIEW : section.camera));
       goalTarget.set(...view.target);
       goalPosition.set(...view.position);
       if (tent.inside) {
         // Inside the trophy tent: square on to the shelves, far enough back to take in the wall.
         // The page's card leaves only part of the screen clear: on a desktop the third to the
         // right of the picture's middle, on a phone the band above the sheet.
-        const free = size.width >= WIDE ? { across: 0.68, down: 1 } : size.width <= 560 ? { across: 1, down: 0.48 } : { across: 1, down: 1 };
+        const free =
+          size.width >= WIDE
+            ? { across: uiSpace.folded ? 0.76 : 0.62, down: Math.max(0.6, 1 - (uiSpace.dialogue ? uiSpace.dialogue + 102 : 0) / size.height) }
+            : size.width <= 560
+              ? { across: 1, down: Math.max(0.35, 1 - (uiSpace.sheet + uiSpace.dialogue) / size.height) }
+              : { across: 1, down: 1 };
         const at = roomCamera(ROOM, aspect, free);
         goalTarget.set(ROOM_AT[0], ROOM_AT[1] + at.height, ROOM_AT[2]);
         goalPosition.set(ROOM_AT[0], ROOM_AT[1] + at.height + 0.4, ROOM_AT[2] + at.distance);
@@ -161,6 +193,12 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
       }
       goalPosition.copy(goalTarget).add(offset);
     };
+    // A new question is a new shot: whatever turning the visitor did is let go, and it glides there.
+    const askNow = section.id === "about" ? asked.get() : "";
+    if (askNow !== shownAsk.current) {
+      shownAsk.current = askNow;
+      resetOrbit();
+    }
     aim();
     // Then turn it however the visitor has turned the view.
     if (orbit.turned) goalPosition.set(...orbited(goalPosition.toArray(), goalTarget.toArray(), groundY));
@@ -277,7 +315,11 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
     const wantX = (size.width >= WIDE ? (section.layout === "wall" ? wallShift(size.width) : -Math.min(240, size.width * 0.16)) : 0) * share;
     // A wide stage keeps the ordinary framing and lens.
     const lens = stage.wide ? 0 : stage.level;
-    const wantY = (section.id === "home" ? 0 : size.height * viewDrop(lens, size.width)) * share;
+    // On a phone the sheet (and the dialogue box above it) cover the bottom: the action is kept
+    // in the middle of what is left. On a wide screen only the dialogue box does.
+    const covered = size.width <= 560 ? uiSpace.sheet + uiSpace.dialogue : uiSpace.dialogue ? uiSpace.dialogue + 102 : 0;
+    const drop = section.id === "home" ? 0 : Math.max(size.height * viewDrop(lens, size.width), covered / 2);
+    const wantY = drop * share;
     const glide = opening || !animate ? 1 : 1 - Math.exp(-4 * step);
     shift.current.x += (wantX - shift.current.x) * glide;
     shift.current.y += (wantY - shift.current.y) * glide;

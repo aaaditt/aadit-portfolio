@@ -89,20 +89,6 @@
   color: var(--panel);
 }
 
-.answer {
-  margin-top: 0.6rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.answer:empty {
-  display: none;
-}
-
-.answer p + p {
-  margin-top: 0.5rem;
-}
-
 .places {
   display: flex;
   flex-wrap: wrap;
@@ -183,4 +169,85 @@
 .rowLinks {
   display: flex;
   gap: 1rem;
+}
+
+/* The certificates as a grid of their pictures. */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr));
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 1rem;
+}
+
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.35rem 0.35rem 0.5rem;
+  text-align: left;
+  color: inherit;
+  background: var(--panel-hover);
+  border: 2px solid var(--card-edge);
+  box-shadow: 2px 2px 0 0 var(--card-shadow);
+  cursor: pointer;
+  transition:
+    translate 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  translate: -1px -1px;
+  box-shadow: 3px 3px 0 0 var(--card-shadow);
+}
+
+.thumb[aria-pressed="true"] {
+  outline: 3px solid var(--panel-accent);
+  outline-offset: 1px;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 371;
+  object-fit: cover;
+  border: 1px solid var(--panel-line);
+  background: #fff;
+}
+
+.thumbTitle {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.thumbFrom {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  opacity: 0.75;
+}
+
+/* On a phone the questions are one row that scrolls sideways, so they fit the sheet's strip. */
+@media (max-width: 560px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -1.1rem;
+    padding: 0.1rem 1.1rem 0.4rem;
+    scroll-padding-inline: 1.1rem;
+  }
+
+  .chip {
+    flex: none;
+    white-space: nowrap;
+  }
 }

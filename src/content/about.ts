@@ -52,7 +52,7 @@ export type Ask = {
   chip: string;
   /** What he says in his speech bubble: a few words. */
   says: string;
-  /** The fuller answer, shown in the card. Empty when the card shows something else instead. */
+  /** The fuller answer, which he speaks in the dialogue box, a page at a time. */
   answer: string;
 };
 
@@ -69,10 +69,10 @@ const ASKS: Ask[] = [
     id: "earned",
     chip: "What have you earned?",
     says: "Come inside!",
-    answer: "Inside the tent: a wall of my certificates, framed, and a wall of medals beside it. They are listed just below too: pick one to bring it forward and read it.",
+    answer: "Welcome in! My certificates are framed on this wall, and my medals hang beside them. Pick any frame to read it up close.",
   },
-  { id: "reach", chip: "How do I reach you?", says: "Leave me a note!", answer: "" },
-  { id: "cv", chip: "Can I see your CV?", says: "It's in the tent.", answer: "" },
+  { id: "reach", chip: "How do I reach you?", says: "Leave me a note!", answer: "Email is the quickest way to reach me. I'm on LinkedIn and GitHub too, or leave me a note in the card and it'll land in my mailbox." },
+  { id: "cv", chip: "Can I see your CV?", says: "It's in the tent.", answer: "Here it is, fresh from the tent." },
 ];
 
 /** The questions on offer. The CV one waits until there is a CV. */

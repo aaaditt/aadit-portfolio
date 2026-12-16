@@ -2,7 +2,7 @@
   position: absolute;
   top: clamp(1.25rem, 4vw, 3rem);
   left: clamp(1.25rem, 4vw, 3rem);
-  width: min(24rem, calc(100vw - 2.5rem));
+  width: min(clamp(22rem, 28vw, 30rem), calc(100vw - 2.5rem));
   padding: 1.5rem 1.6rem 1.6rem;
   color: var(--panel-ink);
   background: var(--panel);
@@ -29,6 +29,17 @@
     padding: 1.6rem 1.8rem 1.8rem;
     /* Solid, so pictures and numbers are not read over the world behind. */
     background: var(--panel-staged);
+  }
+}
+
+/* Folded (inside the tent): only the way back, the title and the questions stay. */
+@media (min-width: 900px) {
+  .card[data-folded="true"] > :not([data-keep]) {
+    display: none;
+  }
+
+  .card[data-folded="true"] .title {
+    font-size: 1.6rem;
   }
 }
 
@@ -345,8 +356,10 @@
     right: 0.75rem;
     bottom: calc(5.9rem + env(safe-area-inset-bottom, 0px));
     width: auto;
-    max-height: 40dvh;
+    max-height: 46dvh;
     padding: 0 1.1rem 1.2rem;
+    background: var(--panel-staged);
+    overscroll-behavior: contain;
     transition:
       max-height 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
       background-color var(--theme-fade) ease,
@@ -354,8 +367,14 @@
       border-color var(--theme-fade) ease;
   }
 
-  .card[data-open="true"] {
-    max-height: calc(100dvh - 7.5rem);
+  /* The strip: the handle, and whatever is scrolled to the top (the questions, once one is asked). */
+  .card[data-height="peek"] {
+    max-height: 7.5rem;
+    overflow: hidden;
+  }
+
+  .card[data-height="full"] {
+    max-height: calc(100dvh - 7.5rem - env(safe-area-inset-bottom, 0px));
   }
 
   .handle {
@@ -367,7 +386,8 @@
     height: 1.7rem;
     margin: 0 -1.1rem 0.4rem;
     border: 0;
-    background: var(--panel);
+    /* Solid, so the text scrolling under it does not show through. */
+    background: var(--panel-staged);
     cursor: grab;
     touch-action: none;
   }
