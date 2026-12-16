@@ -2,28 +2,26 @@
 
 Aadit's portfolio is a voxel valley in the browser. It is live at https://aadit-portfolio-one.vercel.app, and every push to `main` deploys.
 
-## Where things stand (2026-11-17)
+## Where things stand (2026-12-16)
 
-- **Round 4: done.** Every place builds a show from the open item's data:
-  - Design: sheets fanned above the easel (the Light Table);
-  - Code: a machine of the project's parts;
-  - Events: a fair with a crowd and stalls;
-  - About: questions answered round the camp, a trophy tent for certificates, and a contact note that flies to the mailbox as a paper plane.
-- **Round 5: items 1 and 2 done.**
-  - Item 1, the Stage: the world goes dark around an open show.
-  - Item 2, "light the valley": beams over each place.
-  - Design: `docs/superpowers/specs/2026-11-17-round-5-wow-design.md`.
-- **Round 5, item 3, the Design Lightbox: mechanics built** on placeholder art. It replaces the old Light Table (`src/world/show/Lightbox.tsx`). It is not signed off until Aadit's real images are in and he has looked at it.
-- **Next: items 4 to 6.** Plan: `docs/superpowers/plans/2026-11-17-round-5-items-3-to-6.md`.
-- **Almost all content is still placeholder.** What is real: the About facts, the contact links, the IEEE BITS Dubai role, and the BITS Pilani degree.
+- **All content is real.** No placeholder projects or certificates remain. The source is Aadit's Atlas profile (`C:\Aadit\Atlas`, the `atlas` MCP tools) and his certificates folder (`C:\Aadit\Personal\certificates`).
+- **Design, Code and Leadership are "walls".** Each section with `layout: "wall"` in `sections.ts`:
+  - shows a wide panel down the right on a wide screen, with tiles holding real screenshots (`public/work/*.jpg`, taken from the live sites) and results as big numbers (`highlights`);
+  - opens a project as a case file (`src/ui/ProjectWall.tsx`, `CaseFile.tsx`);
+  - frames the world in the space to the left (`wallShift` in `CameraRig.tsx`).
+  - Up to 8 per section. Only the first three stand at exhibits in the world.
+- **Events became Leadership & teaching** (2026-12-16). A reviewer agent judged Events weak: Aadit mostly competed in hackathons rather than ran events.
+  - It holds ACM Teach, the Engineering Graphics assistantship, IEEE/BSF, Meccha Campus, the Daily Bugle hunt, the OOP kit and the Cloud workshop.
+  - The id and URL are still `events`; the gate sign reads LEAD.
+  - Hackathon builds live in Code, each with its hackathon in `event`.
+- **Code's block machine is gone.** Code projects have `show: {}`. `Machine.tsx` and `Lightbox.tsx` remain, unused, until projects carry `parts` or `sheets` again.
+- **Certificates:** 14 real ones on AI, Code, Design and Sports shelves in the trophy tent.
 
 ## Waiting on Aadit
 
-- One real design project with four stage images, for item 3.
-- One real event with its true turnout, for item 4.
-- One real build split into parts, for item 5.
-- Real certificates (10–20, with kinds and verify links), clubs, and the CV file.
-- EmailJS keys, so the contact form shows.
+- EmailJS keys, so the contact form shows. The CV file.
+- Optional: real design files (process stages) to bring back the Lightbox, and head counts for teaching sessions to bring back crowds.
+- The ShipAI live demo's dashboard never finishes loading, and its deep links (/routes) give 404. This is worth fixing in that repo, since it is the lead project.
 
 ## How Aadit likes to work
 
