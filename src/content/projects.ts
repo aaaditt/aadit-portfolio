@@ -331,7 +331,6 @@ export const PROJECTS: Project[] = [
     status: "Prototype",
     tools: ["SwiftUI", "JavaScript", "Python"],
     year: 2026,
-    event: "Planned entry for Apple's Swift Student Challenge 2027",
     highlights: [
       { value: "4", label: "sample apps: mail, chat, maps, shopping" },
       { value: "5", label: "poses each, with the fold animated" },
