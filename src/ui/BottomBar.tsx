@@ -29,7 +29,16 @@ export function BottomBar() {
                 <svg className={styles.icon} viewBox="0 0 9 9" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
                   {pixels(ICON_ROWS[section.id])}
                 </svg>
-                <span className={styles.label}>{section.label}</span>
+                <span className={styles.label}>
+                  {section.short ? (
+                    <>
+                      <span className={styles.long}>{section.label}</span>
+                      <span className={styles.short}>{section.short}</span>
+                    </>
+                  ) : (
+                    section.label
+                  )}
+                </span>
               </Link>
             </li>
           );

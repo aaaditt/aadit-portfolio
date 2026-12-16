@@ -108,7 +108,19 @@
 }
 
 /* On small screens, stack the label under the icon, like a phone tab bar. */
+.short {
+  display: none;
+}
+
 @media (max-width: 560px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
   .item {
     flex-direction: column;
     gap: 0.2rem;

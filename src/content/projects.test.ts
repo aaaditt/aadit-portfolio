@@ -11,7 +11,7 @@ test("each section has a project for every exhibit; Code holds up to eight, the 
   }
   expect(projectsIn("code").length).toBeLessThanOrEqual(8);
   expect(projectsIn("events").length).toBeLessThanOrEqual(8);
-  expect(projectsIn("design")).toHaveLength(3);
+  expect(projectsIn("design").length).toBeLessThanOrEqual(8);
 });
 
 test("only the projects that stand in the world say where they are", () => {
@@ -23,7 +23,7 @@ test("only the projects that stand in the world say where they are", () => {
 });
 
 test("a real build or role has results short enough for a tile, and its results are short enough for a tile", () => {
-  for (const p of [...projectsIn("code"), ...projectsIn("events")].filter((p) => !p.sample)) {
+  for (const p of PROJECTS.filter((p) => !p.sample)) {
     for (const h of p.highlights ?? []) {
       expect(h.value.length, p.id).toBeLessThanOrEqual(8);
       expect(h.label.length, p.id).toBeGreaterThan(5);
@@ -97,7 +97,7 @@ test("exhibits and projects find each other", () => {
 });
 
 test("links that are not ready are left out, and the first ready one is the main link", () => {
-  const base = PROJECTS[0];
+  const base = { ...PROJECTS[0], links: [{ label: "Case study", href: "/", soon: true }] };
   const p = { ...base, links: [{ label: "Case study", href: "/", soon: true }, { label: "Live", href: "https://example.com" }] };
   expect(liveLinks(p)).toEqual([{ label: "Live", href: "https://example.com" }]);
   expect(mainLink(p)?.label).toBe("Live");
@@ -108,7 +108,7 @@ test("links that are not ready are left out, and the first ready one is the main
 test("every project has something for the world to show, of the kind its section shows", () => {
   for (const p of PROJECTS) {
     expect(p.show, p.id).toBeDefined();
-    expect(Boolean(p.show!.sheets), p.id).toBe(p.section === "design");
+    if (p.section !== "design") expect(Boolean(p.show!.sheets), p.id).toBe(false);
     // Code builds are shown by their case file, not by a machine in the world.
     if (p.section !== "code") expect(Boolean(p.show!.parts), p.id).toBe(false);
     // Only things with a real head count bring out a crowd.
@@ -117,7 +117,7 @@ test("every project has something for the world to show, of the kind its section
 });
 
 test("a design project has a few named sheets, each with something to say, ending on the final piece", () => {
-  for (const p of projectsIn("design")) {
+  for (const p of projectsIn("design").filter((p) => p.show?.sheets)) {
     const sheets = p.show!.sheets!;
     expect(sheets.length, p.id).toBeGreaterThanOrEqual(3);
     expect(sheets.length, p.id).toBeLessThanOrEqual(5);
@@ -131,8 +131,9 @@ test("a design project has a few named sheets, each with something to say, endin
       if (s.weeks !== undefined) expect(Number.isInteger(s.weeks) && s.weeks > 0 && s.weeks < 100, `${p.id} weeks`).toBe(true);
     }
   }
-  // The three do not all look alike.
-  expect(new Set(projectsIn("design").map((p) => p.show!.layout)).size).toBe(3);
+  // Those with sheets do not all look alike.
+  const withSheets = projectsIn("design").filter((p) => p.show?.sheets);
+  expect(new Set(withSheets.map((p) => p.show!.layout)).size).toBe(withSheets.length);
 });
 
 test("a code project has three to five working parts with short names, and says what comes out", () => {

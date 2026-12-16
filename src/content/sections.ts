@@ -6,6 +6,8 @@ export type Section = {
   id: SectionId;
   /** Short name shown in the bottom bar. */
   label: string;
+  /** A shorter one still, for the bar on a phone, when the label is long. */
+  short?: string;
   href: string;
   /** Heading shown when the section is open. */
   title: string;
@@ -37,8 +39,9 @@ export const SECTIONS: Section[] = [
     label: "Design",
     href: "/design",
     title: "Design Studio",
-    blurb: "Interfaces, visuals and brand work.",
-    line: "Pick an easel!",
+    blurb: "Interfaces, tools and brand work, from competition entries to client campaigns.",
+    line: "Pick one!",
+    layout: "wall",
     camera: { position: [-17, 16, 15], target: [-18, 5, -8] },
   },
   {
@@ -54,6 +57,7 @@ export const SECTIONS: Section[] = [
   {
     id: "events",
     label: "Leadership",
+    short: "Lead",
     href: "/events",
     title: "Leadership & teaching",
     blurb: "What I've taught, the games I've built for club events, and the roles I hold.",
