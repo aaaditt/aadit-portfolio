@@ -19,22 +19,25 @@ import { K, medal } from "../voxel/models";
 import { Voxels } from "../voxel/Voxels";
 import { DEPTH, DISPLAY_SCALE, FRAME, OBJECT_SCALE, displaySpot, roomSize, slots, wallSpans } from "./trophyRule";
 
-/** Each kind's colour, for the little tab on its frames. */
-const TINTS: Record<string, string> = { ai: K.blue, code: K.teal, design: K.coral };
+/** The gold slip inside each frame. */
+const GOLD = "#c9a24a";
 /** The textured face of a frame: the certificate itself. */
-const face = new THREE.PlaneGeometry(FRAME.w - 0.22, FRAME.h - 0.22);
-/** A frame's border, in its own units, centred on the middle of the picture. */
-function frameBoxes(tint: string): Box[] {
+const face = new THREE.PlaneGeometry(FRAME.w - 0.36, FRAME.h - 0.36);
+/** A frame's border, in its own units, centred on the middle of the picture: dark wood, a gold slip inside it, a cream mount. */
+function frameBoxes(): Box[] {
   const { w, h } = FRAME;
-  const t = 0.1;
+  const t = 0.13;
+  const g = 0.04;
   return [
-    b(-w / 2, -h / 2, -0.06, w, t, 0.12, K.woodD),
-    b(-w / 2, h / 2 - t, -0.06, w, t, 0.12, K.woodD),
-    b(-w / 2, -h / 2, -0.06, t, h, 0.12, K.woodD),
-    b(w / 2 - t, -h / 2, -0.06, t, h, 0.12, K.woodD),
-    // the mount behind the picture, and a tab in its kind's colour on the top edge
+    b(-w / 2, -h / 2, -0.06, w, t, 0.14, K.woodD),
+    b(-w / 2, h / 2 - t, -0.06, w, t, 0.14, K.woodD),
+    b(-w / 2, -h / 2, -0.06, t, h, 0.14, K.woodD),
+    b(w / 2 - t, -h / 2, -0.06, t, h, 0.14, K.woodD),
+    b(-w / 2 + t, -h / 2 + t, -0.05, w - 2 * t, g, 0.1, GOLD),
+    b(-w / 2 + t, h / 2 - t - g, -0.05, w - 2 * t, g, 0.1, GOLD),
+    b(-w / 2 + t, -h / 2 + t, -0.05, g, h - 2 * t, 0.1, GOLD),
+    b(w / 2 - t - g, -h / 2 + t, -0.05, g, h - 2 * t, 0.1, GOLD),
     b(-w / 2 + t, -h / 2 + t, -0.06, w - 2 * t, h - 2 * t, 0.04, "#f6f1e4"),
-    b(w / 2 - 0.45, h / 2 - 0.02, -0.04, 0.3, 0.08, 0.1, tint),
   ];
 }
 /** The doorway fade: in, then out, in seconds. */
@@ -94,7 +97,7 @@ export function Trophies({ current }: { current: SectionId }) {
       // a rail for the ribbons to hang from
       boxes.push(b(spans.medals.from - 0.1, spans.titleY - 0.75, 0.05, spans.medals.to - spans.medals.from + 0.2, 0.12, 0.14, K.woodD));
     }
-    const models = CREDENTIALS.map((c) => (placed[c.id].wall === "certificates" ? frameBoxes(TINTS[c.kind] ?? K.gold) : medal(c.medal ?? "gold")));
+    const models = CREDENTIALS.map((c) => (placed[c.id].wall === "certificates" ? frameBoxes() : medal(c.medal ?? "gold")));
     return { size, placed, boxes, models, spot: displaySpot(size) };
   }, []);
 
@@ -176,7 +179,7 @@ export function Trophies({ current }: { current: SectionId }) {
       group.traverse((part) => {
         if (part instanceof THREE.InstancedMesh) (part.material as THREE.MeshStandardMaterial).color.setScalar(dim);
       });
-      faces.current[i]?.color.setScalar(dim);
+      faces.current[i]?.color.setScalar(dim * 0.94);
       // Hanging medals sway a touch; a picked one turns slowly to show its face.
       const sway = animate && !framed ? Math.sin(clock.elapsedTime * 1.3 + i) * 0.04 : 0;
       group.rotation.set(0, framed ? 0 : animate ? Math.sin(clock.elapsedTime * 1.4) * 0.45 * k : 0, sway * (1 - k));

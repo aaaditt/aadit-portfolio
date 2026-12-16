@@ -18,17 +18,17 @@ export const KINDS: Record<string, { title: string; shape: Shape }> = {
 };
 
 /** A certificate's frame on the wall: the picture's own shape (a landscape A4 page), in room units. */
-export const FRAME = { w: 1.9, h: 1.47 };
+export const FRAME = { w: 2.5, h: 1.93 };
 /** Frames across the certificate wall before it wraps, and the gaps between them. */
 export const FRAME_COLS = 4;
-export const FRAME_GAP = { across: 0.4, down: 0.55 };
+export const FRAME_GAP = { across: 0.45, down: 0.5 };
 /** Medals across the medal wall, and the room each one takes. */
 export const MEDAL_COLS = 2;
 export const MEDAL_CELL = { across: 1.3, down: 1.9 };
 /** How much bigger than their models the medals are drawn. */
 export const OBJECT_SCALE = 1.9;
 /** How much bigger than on the wall a picked certificate is shown, so it can be read. */
-export const DISPLAY_SCALE = 3.2;
+export const DISPLAY_SCALE = 2.5;
 /** How deep the room runs, front to back: deep enough for the camera to take in the whole wall on a phone. */
 export const DEPTH = 34;
 /** The camera's lens inside the room: wide, as rooms are filmed. */
@@ -112,7 +112,10 @@ export function slots<T extends Item>(list: T[]): Record<string, Slot> {
   certificates.forEach((c, i) => {
     const col = i % FRAME_COLS;
     const row = Math.floor(i / FRAME_COLS);
-    out[c.id] = { x: spans.certificates!.from + col * (FRAME.w + FRAME_GAP.across) + FRAME.w / 2, y: top - row * (FRAME.h + FRAME_GAP.down) - FRAME.h / 2, wall: "certificates" };
+    // A short last row is centred under the full ones.
+    const inRow = Math.min(FRAME_COLS, certificates.length - row * FRAME_COLS);
+    const indent = ((Math.min(FRAME_COLS, certificates.length) - inRow) * (FRAME.w + FRAME_GAP.across)) / 2;
+    out[c.id] = { x: spans.certificates!.from + indent + col * (FRAME.w + FRAME_GAP.across) + FRAME.w / 2, y: top - row * (FRAME.h + FRAME_GAP.down) - FRAME.h / 2, wall: "certificates" };
   });
   medals.forEach((c, i) => {
     const col = i % MEDAL_COLS;
@@ -140,4 +143,4 @@ export function roomCamera(size: { w: number; h: number }, aspect: number, free 
  * Where a picked certificate is shown: brought well out towards the camera, at the middle of the
  * screen, so it is seen up close, large enough to read, and clear of the wall behind.
  */
-export const displaySpot = (size: { w: number; h: number }) => ({ x: 0, y: size.h * 0.45, z: 6.5 });
+export const displaySpot = (size: { w: number; h: number }) => ({ x: 0, y: size.h * 0.4, z: 6.5 });

@@ -236,7 +236,7 @@ export function Campfire() {
 
   useFrame(({ clock }, delta) => {
     caught.current += ((asked.get() === "who" ? 1 : 0) - caught.current) * (animate ? 1 - Math.exp(-4 * Math.min(delta, 0.05)) : 1);
-    const flare = 1 + caught.current * 0.6;
+    const flare = 1 + caught.current * 0.25;
     // A still fire for reduced motion: every particle frozen part-way up.
     const t = animate ? clock.elapsedTime : 1.7;
 
@@ -288,7 +288,7 @@ export function Campfire() {
   });
 
   return (
-    <group position={[lookout.x - 0.02, lookout.h + 0.3, lookout.z + 1.5]}>
+    <group position={[lookout.x - 0.02, lookout.h + 0.3, lookout.z + 1.5]} scale={1.35}>
       {/* The bed of coals, glowing, and a few charred ends. */}
       <mesh geometry={cubeGeometry} position={[0, 0.05, 0]} scale={[0.75, 0.1, 0.75]}>
         <meshBasicMaterial ref={coals} color="#ff6a1f" toneMapped={false} />
