@@ -12,11 +12,8 @@
   text-transform: uppercase;
   color: var(--paper);
   text-shadow:
-    1px 0 0 var(--navy),
-    -1px 0 0 var(--navy),
-    0 1px 0 var(--navy),
-    0 -1px 0 var(--navy),
-    2px 2px 0 var(--navy);
+    0 1px 0 rgb(23 32 43 / 0.55),
+    0 0 8px rgb(23 32 43 / 0.7);
   margin-bottom: 0.55rem;
 }
 
@@ -31,15 +28,11 @@
   gap: 0.12em;
   align-items: flex-end;
   padding: 0.05em 0 0.1em;
-  /* The letters are drawn in pixels. A solid navy outline all the way round, one pixel of the
-     letters wide, then a hard drop shadow, so the name reads over anything. */
+  /* Clean white pixel letters, as they look at night. A soft dark glow under them, not an outline,
+     keeps them readable over a bright sky without making them look heavy. */
   filter:
-    drop-shadow(0.04em 0 0 var(--navy))
-    drop-shadow(-0.04em 0 0 var(--navy))
-    drop-shadow(0 0.04em 0 var(--navy))
-    drop-shadow(0 -0.04em 0 var(--navy))
-    drop-shadow(0.07em 0.07em 0 var(--navy))
-    drop-shadow(0.06em 0.06em 0 rgb(23 32 43 / 0.3));
+    drop-shadow(0 0.04em 0 rgb(23 32 43 / 0.5))
+    drop-shadow(0 0 0.22em rgb(23 32 43 / 0.55));
   margin-bottom: 1.1rem;
 }
 

@@ -197,6 +197,7 @@
 }
 
 .welcomeLine {
+  text-wrap: balance;
   font-size: 0.95rem;
   line-height: 1.45;
   color: rgb(255 255 255 / 0.78);

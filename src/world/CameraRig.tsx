@@ -73,6 +73,17 @@ function wallShift(width: number) {
   return width / 2 - free / 2;
 }
 
+/**
+ * Beside a wall section's panel only a strip is left, so the camera steps back until the place
+ * fits in it, instead of showing a slice of it. The narrower the strip, the further back.
+ */
+function wallPullBack(width: number) {
+  const panel = Math.min(width * 0.62, 1024) + Math.min(40, width * 0.03);
+  const free = Math.max(0.2, (width - panel) / width);
+  return Math.min(2, 1 + (1 / free - 1) * WALL_BACK);
+}
+const WALL_BACK = 0.45;
+
 type View = { position: [number, number, number]; target: [number, number, number] };
 /** At the camp, a question widens the view to take in whatever answers it. */
 const CAMP_VIEW: View = { position: [9.2, 12.4, 42.5], target: [0.4, 8.5, 24.5] };
@@ -167,6 +178,7 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
         return;
       }
       const offset = aimOffset.copy(goalPosition).sub(goalTarget).multiplyScalar(pullBack);
+      if (section.layout === "wall" && size.width >= WIDE) offset.multiplyScalar(wallPullBack(size.width));
       if (section.id === "home" && aspect < 1) {
         // On a tall phone the full pull-back loses the camp in hillside and water: stay closer,
         // and look a little higher.
