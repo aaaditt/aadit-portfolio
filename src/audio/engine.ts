@@ -391,17 +391,23 @@ export const sfx = {
    * A block placed as the valley rises out of the lake: a short, woody "duk". `step` counts the
    * blocks so far, and nudges each one a little higher, so a run of them climbs as the land builds.
    */
-  duk(step = 0) {
+  duk(step = 0, accent = true) {
     const g = graph;
     if (!g || !playing) return;
     const now = g.ctx.currentTime;
-    // Up a pentatonic ladder every few blocks, round and round, with a hair of random detune.
+    if (!accent) {
+      // One block among thousands: a tiny, short tick, never quite the same pitch twice.
+      const pitch = 330 * 2 ** ((Math.random() - 0.5) * 3 / 12) * (1 + (step % 7) * 0.03);
+      tone(g, g.sfx, now, pitch * 1.8, pitch, 0.012, 0.045, 0.1 + Math.random() * 0.05, "triangle");
+      noiseBurst(g, g.sfx, now, 0.012, "bandpass", 1800 + Math.random() * 900, 0.1, 1.6);
+      return;
+    }
+    // Every few rings, a fuller knock, climbing a pentatonic ladder as the valley builds.
     const ladder = [0, 2, 4, 7, 9, 12];
-    const pitch = 196 * 2 ** (ladder[Math.floor(step / 3) % ladder.length] / 12) * (1 + (Math.random() - 0.5) * 0.02);
-    // The knock: a quick drop in pitch, like a wooden block meeting another.
+    const pitch = 196 * 2 ** (ladder[Math.floor(step / 6) % ladder.length] / 12) * (1 + (Math.random() - 0.5) * 0.02);
     tone(g, g.sfx, now, pitch * 1.9, pitch, 0.025, 0.09, 0.3, "triangle");
     tone(g, g.sfx, now, pitch * 0.5, pitch * 0.35, 0.05, 0.11, 0.22);
-    // The contact: a tick of filtered noise.
     noiseBurst(g, g.sfx, now, 0.025, "bandpass", 1400, 0.22, 1.4);
   },
+
 };

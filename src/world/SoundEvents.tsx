@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { engine, sfx } from "@/audio/engine";
+import { landingBeat } from "@/audio/landingBeat";
 import { ambienceMix } from "@/audio/mix";
 import { daylight } from "./daylight";
 import { intro } from "./introStore";
@@ -25,8 +26,7 @@ export function SoundEvents() {
   const wasMoving = useRef(false);
   const lastIntro = useRef(intro.get());
   const whooshed = useRef(false);
-  const nextThunk = useRef(0);
-  const placed = useRef(0);
+  const lastRise = useRef(0);
   const mixClock = useRef(0);
 
   // In development, let checks confirm sound is really coming out.
@@ -55,17 +55,15 @@ export function SoundEvents() {
     const state = intro.get();
     if (state === "playing" && lastIntro.current !== "playing") {
       whooshed.current = false;
-      nextThunk.current = 0.9;
-      placed.current = 0;
+      lastRise.current = 0;
     }
     lastIntro.current = state;
     if (state === "playing") {
       const rise = riseClock.value;
-      // An even "duk, duk, duk" while the land is landing: one every eighth of a second.
-      if (rise >= nextThunk.current && rise < 3.2) {
-        sfx.duk(placed.current++);
-        nextThunk.current = Math.max(rise, nextThunk.current) + 0.125;
-      }
+      // A clatter of knocks as the land comes down, one for each ring of blocks that lands.
+      const beat = landingBeat(lastRise.current, rise);
+      lastRise.current = rise;
+      if (beat) sfx.duk(beat.ring, beat.accent);
       if (!whooshed.current && flight.progress > 0.3) {
         whooshed.current = true;
         sfx.whoosh(4);
