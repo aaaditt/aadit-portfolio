@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import { BottomBar } from "@/ui/BottomBar";
@@ -18,6 +18,13 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 const display = Pixelify_Sans({ variable: "--font-display", subsets: ["latin"] });
 
 const DESCRIPTION = "Aadit's portfolio: design, code and events, in a small pixel world.";
+
+/**
+ * The site has its own day and night, so it says it supports both. Without this, Safari's
+ * adaptive dark mode treats the day theme as a light-only site and inverts it, turning the white
+ * name and light panels dark.
+ */
+export const viewport: Viewport = { colorScheme: "light dark" };
 
 export const metadata: Metadata = {
   // Where the site lives, so the link preview picture gets a full address.

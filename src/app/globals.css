@@ -28,7 +28,9 @@
   --card-edge: #27374d;
   --card-shadow: rgb(23 32 43 / 0.35);
   --theme-fade: 1.2s;
-  color-scheme: light;
+  /* "only": the day theme is meant to look like this, so a browser must not darken it by itself
+     (Safari's adaptive dark mode, Chrome's auto dark). Night has its own dark theme below. */
+  color-scheme: only light;
 }
 
 :root[data-theme="night"] {
