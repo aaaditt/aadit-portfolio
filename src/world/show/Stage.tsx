@@ -76,7 +76,7 @@ export function Stage({ current, project }: { current: SectionId; project: strin
 
     if (on && stage.level >= 1 && !landed.current) {
       landed.current = true;
-      if (animate) sfx.thunk();
+      if (animate) sfx.duk();
     }
     if (!on) landed.current = false;
 

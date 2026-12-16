@@ -26,6 +26,7 @@ export function SoundEvents() {
   const lastIntro = useRef(intro.get());
   const whooshed = useRef(false);
   const nextThunk = useRef(0);
+  const placed = useRef(0);
   const mixClock = useRef(0);
 
   // In development, let checks confirm sound is really coming out.
@@ -50,18 +51,20 @@ export function SoundEvents() {
     }
     wasMoving.current = walker.moving;
 
-    // The opening: blocks thud into place as the land rises, then the wind as the camera dives.
+    // The opening: blocks knock into place as the land rises, then the wind as the camera dives.
     const state = intro.get();
     if (state === "playing" && lastIntro.current !== "playing") {
       whooshed.current = false;
       nextThunk.current = 0.9;
+      placed.current = 0;
     }
     lastIntro.current = state;
     if (state === "playing") {
       const rise = riseClock.value;
-      if (rise >= nextThunk.current && rise < 3) {
-        sfx.thunk();
-        nextThunk.current = rise + 0.09 + Math.random() * 0.12 + (rise - 0.9) * 0.05;
+      // An even "duk, duk, duk" while the land is landing: one every eighth of a second.
+      if (rise >= nextThunk.current && rise < 3.2) {
+        sfx.duk(placed.current++);
+        nextThunk.current = Math.max(rise, nextThunk.current) + 0.125;
       }
       if (!whooshed.current && flight.progress > 0.3) {
         whooshed.current = true;

@@ -13,6 +13,8 @@ type Graph = {
   ctx: AudioContext;
   master: GainNode;
   music: GainNode;
+  /** The drums: straight to the master, past the music's echo, so the beat stays tight. */
+  beat: GainNode;
   sfx: GainNode;
   ambience: GainNode;
   river: GainNode;
@@ -59,14 +61,16 @@ function build(): Graph {
   const music = gainNode(ctx, 0.34, master);
   // A soft echo on the music, so it sounds like it is drifting across the valley.
   const echo = ctx.createDelay(1);
-  echo.delayTime.value = 0.42;
+  // Three eighth notes at the day tempo, so the echo bounces in time.
+  echo.delayTime.value = (60 / 116) * 1.5;
   const echoTone = ctx.createBiquadFilter();
   echoTone.type = "lowpass";
   echoTone.frequency.value = 1600;
-  const feedback = gainNode(ctx, 0.3, echo);
+  const feedback = gainNode(ctx, 0.22, echo);
   music.connect(echo);
   echo.connect(echoTone).connect(feedback);
-  echoTone.connect(gainNode(ctx, 0.28, master));
+  echoTone.connect(gainNode(ctx, 0.16, master));
+  const beat = gainNode(ctx, 0.3, master);
   const sfx = gainNode(ctx, 0.55, master);
   const ambience = gainNode(ctx, 0.5, master);
 
@@ -92,7 +96,7 @@ function build(): Graph {
   drift.connect(gainNode(ctx, 160, null)).connect(low.frequency);
   drift.start();
 
-  return { ctx, master, music, sfx, ambience, river, noise, analyser };
+  return { ctx, master, music, beat, sfx, ambience, river, noise, analyser };
 }
 
 /** An attack-hold-release volume shape on a gain node. */
@@ -109,23 +113,66 @@ function playNote(g: Graph, note: Note, start: number, beat: number) {
   const end = start + length;
   const f = hz(note.midi);
 
-  if (note.voice === "lead") {
-    // A soft, breathy flute: a pure tone with a little warmth, a gentle swell and a slow vibrato.
+  if (note.voice === "kick") {
+    // A round, punchy kick: a sine that drops fast, plus a tiny click.
+    tone(g, g.beat, start, 150, 48, 0.12, 0.28, 0.9);
+    noiseBurst(g, g.beat, start, 0.012, "lowpass", 1200, 0.12);
+    return;
+  }
+  if (note.voice === "snare") {
+    // A light clap: a snap of bright noise with a little body under it.
+    noiseBurst(g, g.beat, start, 0.13, "bandpass", 1900, 0.32, 0.9);
+    tone(g, g.beat, start, 240, 180, 0.05, 0.08, 0.12, "triangle");
+    return;
+  }
+  if (note.voice === "hat") {
+    noiseBurst(g, g.beat, start, 0.035, "highpass", 7500, 0.16);
+    return;
+  }
+  if (note.voice === "pluck") {
+    // A bright, short pluck: two detuned saws through a filter that closes quickly.
     const amp = gainNode(ctx, 0, g.music);
-    envelope(amp.gain, start, 0.12, Math.min(0.12, length * 0.25), end, Math.min(0.35, length * 0.35));
+    amp.gain.setValueAtTime(0, start);
+    amp.gain.linearRampToValueAtTime(0.06, start + 0.004);
+    amp.gain.exponentialRampToValueAtTime(0.0005, start + Math.max(0.28, length * 1.2));
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 2;
+    filter.frequency.setValueAtTime(4200, start);
+    filter.frequency.exponentialRampToValueAtTime(700, start + 0.18);
+    filter.connect(amp);
+    for (const detune of [-7, 7]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = f;
+      osc.detune.value = detune;
+      osc.connect(filter);
+      osc.start(start);
+      osc.stop(start + Math.max(0.3, length * 1.25));
+    }
+    return;
+  }
+  if (note.voice === "lead") {
+    // A cheerful square-wave lead, like a game's main theme, a touch softened, with a little vibrato.
+    const amp = gainNode(ctx, 0, g.music);
+    envelope(amp.gain, start, 0.07, 0.01, end, Math.min(0.12, length * 0.4));
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 3200;
+    filter.connect(amp);
     const vibrato = ctx.createOscillator();
-    vibrato.frequency.value = 4.8;
-    const depth = gainNode(ctx, 6, null);
+    vibrato.frequency.value = 5.5;
+    const depth = gainNode(ctx, 8, null);
     vibrato.connect(depth);
     for (const [type, level] of [
-      ["sine", 1],
-      ["triangle", 0.35],
+      ["square", 0.6],
+      ["triangle", 0.8],
     ] as const) {
       const osc = ctx.createOscillator();
       osc.type = type;
       osc.frequency.value = f;
       depth.connect(osc.detune);
-      osc.connect(gainNode(ctx, level, amp));
+      osc.connect(gainNode(ctx, level, filter));
       osc.start(start);
       osc.stop(end + 0.05);
     }
@@ -151,9 +198,9 @@ function playNote(g: Graph, note: Note, start: number, beat: number) {
     // A round, soft bass: a pure tone with a little body, plucked then held quietly.
     const amp = gainNode(ctx, 0, g.music);
     amp.gain.setValueAtTime(0, start);
-    amp.gain.linearRampToValueAtTime(0.24, start + 0.03);
-    amp.gain.setTargetAtTime(0.13, start + 0.03, 0.25);
-    amp.gain.setTargetAtTime(0, end - 0.25, 0.08);
+    amp.gain.linearRampToValueAtTime(0.24, start + 0.01);
+    amp.gain.setTargetAtTime(0.12, start + 0.01, 0.12);
+    amp.gain.setTargetAtTime(0, Math.max(start + 0.02, end - 0.06), 0.03);
     for (const [type, level] of [
       ["sine", 1],
       ["triangle", 0.45],
@@ -163,29 +210,7 @@ function playNote(g: Graph, note: Note, start: number, beat: number) {
       osc.frequency.value = f;
       osc.connect(gainNode(ctx, level, amp));
       osc.start(start);
-      osc.stop(end + 0.3);
-    }
-  } else {
-    // The broken chord: each note plucked like a soft harp string and left to ring.
-    const amp = gainNode(ctx, 0, g.music);
-    const ring = Math.max(1.2, length * 1.4);
-    amp.gain.setValueAtTime(0, start);
-    amp.gain.linearRampToValueAtTime(0.085, start + 0.006);
-    amp.gain.exponentialRampToValueAtTime(0.0005, start + ring);
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 2600;
-    tone.connect(amp);
-    for (const [ratio, level] of [
-      [1, 1],
-      [2, 0.18],
-    ] as const) {
-      const osc = ctx.createOscillator();
-      osc.type = "triangle";
-      osc.frequency.value = f * ratio;
-      osc.connect(gainNode(ctx, level, tone));
-      osc.start(start);
-      osc.stop(start + ring + 0.05);
+      osc.stop(end + 0.15);
     }
   }
 }
@@ -362,13 +387,21 @@ export const sfx = {
     src.start(now);
     src.stop(now + seconds + 0.05);
   },
-  /** A block landing as the valley rises out of the lake. */
-  thunk() {
+  /**
+   * A block placed as the valley rises out of the lake: a short, woody "duk". `step` counts the
+   * blocks so far, and nudges each one a little higher, so a run of them climbs as the land builds.
+   */
+  duk(step = 0) {
     const g = graph;
     if (!g || !playing) return;
     const now = g.ctx.currentTime;
-    const pitch = 120 + Math.random() * 50;
-    tone(g, g.sfx, now, pitch, 45, 0.16, 0.22, 0.22);
-    noiseBurst(g, g.sfx, now, 0.05, "lowpass", 400, 0.12);
+    // Up a pentatonic ladder every few blocks, round and round, with a hair of random detune.
+    const ladder = [0, 2, 4, 7, 9, 12];
+    const pitch = 196 * 2 ** (ladder[Math.floor(step / 3) % ladder.length] / 12) * (1 + (Math.random() - 0.5) * 0.02);
+    // The knock: a quick drop in pitch, like a wooden block meeting another.
+    tone(g, g.sfx, now, pitch * 1.9, pitch, 0.025, 0.09, 0.3, "triangle");
+    tone(g, g.sfx, now, pitch * 0.5, pitch * 0.35, 0.05, 0.11, 0.22);
+    // The contact: a tick of filtered noise.
+    noiseBurst(g, g.sfx, now, 0.025, "bandpass", 1400, 0.22, 1.4);
   },
 };
