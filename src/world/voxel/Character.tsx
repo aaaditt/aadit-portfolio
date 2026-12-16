@@ -11,7 +11,7 @@ import { say } from "../bubbleStore";
 import { intro } from "../introStore";
 import { wasDrag } from "../orbit";
 import { cue, highlight, hover, mailbox } from "../overlayState";
-import { asked, banners } from "../pickStore";
+import { asked, banners, trophies } from "../pickStore";
 import { poke } from "../pokeStore";
 import { table } from "../sheetStore";
 import { useMotion } from "../motion";
@@ -177,6 +177,9 @@ export function Character({ greet }: { greet: boolean }) {
   /** When the visitor last clicked him, by the scene clock. */
   const pokedAt = useRef(-10);
   const clockNow = useRef(0);
+  /** The question he is answering at the camp, and when it was put. */
+  const askSeen = useRef("");
+  const askAt = useRef(0);
 
   useFrame(({ clock, camera, size, pointer }, delta) => {
     const step = Math.min(delta, 0.1);
@@ -198,6 +201,12 @@ export function Character({ greet }: { greet: boolean }) {
     // At the camp, the question he has been asked decides what he does.
     const ask = place === "about" && !running ? asked.get() : "";
     const sitting = ask === "who";
+    // How long ago the question was put, so each answer can be acted out in steps.
+    if (ask !== askSeen.current) {
+      askSeen.current = ask;
+      askAt.current = clock.elapsedTime;
+    }
+    const sinceAsk = animate ? clock.elapsedTime - askAt.current : 99;
     const sinceCue = (performance.now() - cue.at) / 1000;
     const throwing = animate && place === "about" && !running && cue.kind === "mail-sending" && sinceCue < THROW_SECONDS;
     const sheepish = place === "about" && !running && (performance.now() - mailbox.backAt) / 1000 < SHEEPISH_SECONDS;
@@ -264,21 +273,87 @@ export function Character({ greet }: { greet: boolean }) {
       pose.armL = 0.05;
       pose.armLSide = -0.15;
     } else if (sitting) {
-      // On the log by the fire, legs out in front, hands on his knees.
+      // On the log by the fire, telling the visitor who he is. He waves hello as he sits, then
+      // in turn warms his hands at the fire and talks, one hand out, then a hand to his chest ("me").
       pose.legR = -1.45;
       pose.legL = -1.45;
-      pose.armR = -0.5 + Math.sin(t * 1.4) * 0.04;
-      pose.armL = -0.5;
-      pose.armRSide = 0.12;
-      pose.armLSide = -0.12;
       pose.lean = 0.07;
       pose.hop = 0;
+      const beat = sinceAsk < 1.4 ? "hello" : (["warm", "talk", "me"] as const)[Math.floor((sinceAsk - 1.4) / 2.6) % 3];
+      if (beat === "hello") {
+        pose.armR = -0.3;
+        pose.armRSide = 2.5 + Math.sin(t * 9) * 0.3;
+        pose.armL = -0.5;
+        pose.armLSide = -0.12;
+      } else if (beat === "warm") {
+        // Both hands out to the flames, rubbing.
+        pose.armR = -1.35 + Math.sin(t * 8) * 0.06;
+        pose.armL = -1.35 - Math.sin(t * 8) * 0.06;
+        pose.armRSide = -0.22;
+        pose.armLSide = 0.22;
+        pose.lean = 0.16;
+      } else if (beat === "talk") {
+        // One open hand out towards the visitor, moving with the words.
+        pose.armR = -1.15 + Math.sin(t * 5) * 0.18;
+        pose.armRSide = 0.35;
+        pose.armL = -0.5;
+        pose.armLSide = -0.12;
+      } else {
+        // A hand on his chest: this is me.
+        pose.armR = -1.0;
+        pose.armRSide = -0.75;
+        pose.armL = -0.5;
+        pose.armLSide = -0.12;
+        pose.lean = -0.03;
+      }
+    } else if (ask === "done") {
+      // At the edge, arms flung wide at the valley: all of this.
+      const sweep = Math.sin(t * 1.2) * 0.12;
+      const open = Math.min(1, sinceAsk / 0.5);
+      pose.armR = -0.35;
+      pose.armRSide = (1.45 + sweep) * open;
+      pose.armL = -0.35;
+      pose.armLSide = -(1.45 - sweep) * open;
+      pose.lean = -0.06;
+      pose.hop = sinceAsk < 0.5 ? Math.sin((Math.PI * sinceAsk) / 0.5) * 0.35 : 0;
+    } else if (ask === "earned" && trophies.get()) {
+      // In the tent, with one of them out: pointing at it, beaming.
+      pose.armR = -1.7;
+      pose.armRSide = 0.25;
+      pose.armL = 0.1;
+      pose.armLSide = -0.9;
+      pose.lean = -0.04;
+    } else if (ask === "earned") {
+      // In the tent, hands on his hips, chest out, rocking on his heels.
+      pose.armR = 0.35;
+      pose.armRSide = 0.85;
+      pose.armL = 0.35;
+      pose.armLSide = -0.85;
+      pose.lean = -0.07 + Math.sin(t * 2.2) * 0.03;
+      pose.hop = Math.abs(Math.sin(t * 2.2)) * 0.05;
+    } else if (ask === "reach") {
+      // Hand up to his ear like a phone ("call me"), then a point at the mailbox.
+      const phone = Math.floor(sinceAsk / 2.2) % 2 === 0;
+      pose.armR = phone ? -0.6 : -1.5;
+      pose.armRSide = phone ? 2.35 + Math.sin(t * 4) * 0.05 : 0.08;
+      pose.armL = phone ? 0.05 : CROSSED_X;
+      pose.armLSide = phone ? -0.15 : CROSSED_Z;
+    } else if (ask === "cv") {
+      // An arm swept out towards the tent's door: in here.
+      const k = Math.min(1, sinceAsk / 0.6);
+      pose.armR = -1.2;
+      pose.armRSide = 0.3 + k * 0.9 + Math.sin(t * 2.5) * 0.08;
+      pose.armL = 0.05;
+      pose.armLSide = -0.2;
+      pose.lean = 0.05;
     } else if (ask) {
-      // Pointing at whatever answers the question.
-      pose.armR = -1.5;
+      // Pointing at whatever answers the question, with a jab now and then for emphasis.
+      const jab = animate ? Math.max(0, Math.sin(t * 2.6)) ** 6 : 0;
+      pose.armR = -1.5 - jab * 0.25;
       pose.armRSide = 0.08;
       pose.armL = CROSSED_X;
       pose.armLSide = CROSSED_Z;
+      pose.lean = jab * 0.06;
     } else if (banner) {
       // A salute: hand to his brow, the other arm straight down.
       pose.armR = -0.75;
@@ -372,6 +447,9 @@ export function Character({ greet }: { greet: boolean }) {
         want = toCamera;
       } else if (banner) {
         want = Math.atan2(banner.x - walker.x, banner.z - walker.z);
+      } else if (ask === "reach" || ask === "cv" || ask === "earned") {
+        // Half turned to the visitor, so his face and the gesture both show.
+        want = turn(walker.heading, toCamera, 0.5);
       } else if (ask) {
         // Turned to whatever answers the question, and holding still.
         want = walker.heading;
@@ -416,7 +494,7 @@ export function Character({ greet }: { greet: boolean }) {
       h.x += (wantX - h.x) * ease(5);
 
       // His expression for the moment.
-      const face = faceFor({ place, running, waving: up > 0.5, sinceLanding: t - landedAt.current, t, pointerX: pointer.x, animate, poked, working, sheepish });
+      const face = faceFor({ place, running, waving: up > 0.5 || (ask !== "" && sinceAsk < 1.4) || ask === "done" || (ask === "earned" && !!trophies.get()), sinceLanding: t - landedAt.current, t, pointerX: pointer.x, animate, poked, working, sheepish });
       const show = (part: Part, on: boolean) => {
         const group = parts.current[part];
         if (group) group.visible = on;

@@ -15,12 +15,28 @@ import { ROOM_AT, tent } from "../tentStore";
 import { walker } from "../walker";
 import { b, type Box } from "../voxel/box";
 import { pixelText } from "../voxel/lettering";
-import { K, trophy } from "../voxel/models";
+import { K, medal } from "../voxel/models";
 import { Voxels } from "../voxel/Voxels";
-import { DEPTH, OBJECT_SCALE, PER_ROW, displaySpot, roomSize, shelves, slots } from "./trophyRule";
+import { DEPTH, DISPLAY_SCALE, FRAME, OBJECT_SCALE, displaySpot, roomSize, slots, wallSpans } from "./trophyRule";
 
-/** One colour per shelf, in order. */
-const TINTS = [K.blue, K.coral, K.teal, K.gold, K.pink, K.crop];
+/** Each kind's colour, for the little tab on its frames. */
+const TINTS: Record<string, string> = { ai: K.blue, code: K.teal, design: K.coral };
+/** The textured face of a frame: the certificate itself. */
+const face = new THREE.PlaneGeometry(FRAME.w - 0.22, FRAME.h - 0.22);
+/** A frame's border, in its own units, centred on the middle of the picture. */
+function frameBoxes(tint: string): Box[] {
+  const { w, h } = FRAME;
+  const t = 0.1;
+  return [
+    b(-w / 2, -h / 2, -0.06, w, t, 0.12, K.woodD),
+    b(-w / 2, h / 2 - t, -0.06, w, t, 0.12, K.woodD),
+    b(-w / 2, -h / 2, -0.06, t, h, 0.12, K.woodD),
+    b(w / 2 - t, -h / 2, -0.06, t, h, 0.12, K.woodD),
+    // the mount behind the picture, and a tab in its kind's colour on the top edge
+    b(-w / 2 + t, -h / 2 + t, -0.06, w - 2 * t, h - 2 * t, 0.04, "#f6f1e4"),
+    b(w / 2 - 0.45, h / 2 - 0.02, -0.04, 0.3, 0.08, 0.1, tint),
+  ];
+}
 /** The doorway fade: in, then out, in seconds. */
 const FADE_IN = 0.35;
 const FADE_OUT = 0.45;
@@ -44,9 +60,9 @@ function shell(w: number, h: number): Box[] {
 
 /**
  * The room inside the camp's tent. Asked what he has earned, he walks to the tent, its flap opens,
- * the doorway goes dark, and the camera comes out inside: a room bigger than the tent, with a shelf
- * on its back wall for each kind of certificate and an object for each one. Picking one brings it
- * forward. Any other question, or leaving the page, takes him back out the same way.
+ * the doorway goes dark, and the camera comes out inside: a room bigger than the tent, with a wall of
+ * framed certificates, each showing the real one, and a wall of medals beside it. Picking one
+ * brings it forward, large enough to read. Any other question, or leaving the page, takes him back out the same way.
  */
 export function Trophies({ current }: { current: SectionId }) {
   const animate = useMotion();
@@ -56,34 +72,50 @@ export function Trophies({ current }: { current: SectionId }) {
   /** Which way the doorway fade is going: in towards the room, out of it, or nowhere. */
   const going = useRef<"" | "in" | "out">("");
   const here = current === "about";
+  const faces = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
 
   const layout = useMemo(() => {
     const size = roomSize(CREDENTIALS);
     const placed = slots(CREDENTIALS);
-    const list = shelves(CREDENTIALS);
     const boxes: Box[] = [...shell(size.w, size.h)];
-    // A plank under every row, and a name plate on the front of each shelf's first one.
-    list.forEach((shelf, s) => {
-      shelf.items.forEach((item, i) => {
-        if (i % PER_ROW !== 0) return;
-        const y = placed[item.id].y;
-        // The plank the row stands on, thick enough to carry its name plate on its front.
-        boxes.push(b(-size.w / 2 + 0.6, y - 0.82, 0, size.w - 1.2, 0.26, 0.6, K.woodD));
-        if (i === 0) {
-          const plate = pixelText(shelf.title, 0.045, K.cream);
-          const width = Math.min(2.6, shelf.title.length * 0.18 + 0.3);
-          const left = -size.w / 2 + 0.7;
-          boxes.push(b(left, y - 0.8, 0.6, width, 0.22, 0.04, TINTS[s % TINTS.length]));
-          boxes.push(...plate.map(([x, py, z, bw, bh, bd, c]) => b(x + left + width / 2, py + y - 0.77, z + 0.64, bw, bh, bd, c) as Box));
-        }
-      });
-    });
-    const models = CREDENTIALS.map((c) => {
-      const s = placed[c.id].shelf;
-      return trophy(list[s].shape, TINTS[s % TINTS.length]);
-    });
+    // A title board over each wall, and a felt panel behind the medals.
+    const spans = wallSpans(CREDENTIALS);
+    const board = (text: string, from: number, to: number, tint: string) => {
+      const plate = pixelText(text, 0.07, K.cream);
+      const width = Math.min(to - from, text.length * 0.3 + 0.6);
+      const mid = (from + to) / 2;
+      boxes.push(b(mid - width / 2, spans.titleY - 0.25, 0, width, 0.55, 0.08, tint));
+      boxes.push(...plate.map(([x, py, z, bw, bh, bd, c]) => b(x + mid, py + spans.titleY - 0.12, z + 0.1, bw, bh, bd, c) as Box));
+    };
+    if (spans.certificates) board("CERTIFICATES", spans.certificates.from, spans.certificates.to, K.navy);
+    if (spans.medals) {
+      board("MEDALS", spans.medals.from, spans.medals.to, K.coralD);
+      boxes.push(b(spans.medals.from - 0.2, size.h * 0.12, 0, spans.medals.to - spans.medals.from + 0.4, spans.titleY - 0.45 - size.h * 0.12, 0.04, "#2c3a5c"));
+      // a rail for the ribbons to hang from
+      boxes.push(b(spans.medals.from - 0.1, spans.titleY - 0.75, 0.05, spans.medals.to - spans.medals.from + 0.2, 0.12, 0.14, K.woodD));
+    }
+    const models = CREDENTIALS.map((c) => (placed[c.id].wall === "certificates" ? frameBoxes(TINTS[c.kind] ?? K.gold) : medal(c.medal ?? "gold")));
     return { size, placed, boxes, models, spot: displaySpot(size) };
   }, []);
+
+  // The pictures load the first time the visitor comes to the camp, and go straight onto the frames.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!here || loaded.current) return;
+    loaded.current = true;
+    const loader = new THREE.TextureLoader();
+    CREDENTIALS.forEach((c, i) => {
+      if (!c.image) return;
+      loader.load(c.image, (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 8;
+        const material = faces.current[i];
+        if (!material) return;
+        material.map = texture;
+        material.needsUpdate = true;
+      });
+    });
+  }, [here]);
 
   // Leaving the page while inside comes straight back out, with no fade.
   useEffect(() => {
@@ -133,20 +165,25 @@ export function Trophies({ current }: { current: SectionId }) {
       lifts.current[i] += ((picked === i ? 1 : 0) - lifts.current[i]) * ease;
       const k = lifts.current[i];
       const at = layout.placed[c.id];
-      const back = picked >= 0 && picked !== i ? 0.2 : 0;
+      const framed = at.wall === "certificates";
+      const back = picked >= 0 && picked !== i ? 0.15 : 0;
       const spot = layout.spot;
-      group.position.set(ROOM_AT[0] + at.x + (spot.x - at.x) * k, ROOM_AT[1] + at.y + (spot.y - at.y) * k, ROOM_AT[2] + 0.35 - back + (spot.z - 0.35) * k);
-      group.scale.setScalar(OBJECT_SCALE * (1 + k * 0.9));
+      group.position.set(ROOM_AT[0] + at.x + (spot.x - at.x) * k, ROOM_AT[1] + at.y + (spot.y - at.y) * k, ROOM_AT[2] + 0.2 - back + (spot.z - 0.2) * k);
+      // A certificate grows until it can be read; a medal grows a little and turns to catch the light.
+      group.scale.setScalar(framed ? 1 + k * (DISPLAY_SCALE - 1) : OBJECT_SCALE * (1 + k * 0.9));
       // The others dim while one is picked.
       const dim = picked >= 0 && picked !== i ? 1 - 0.55 * lifts.current[picked] : 1;
       group.traverse((part) => {
         if (part instanceof THREE.InstancedMesh) (part.material as THREE.MeshStandardMaterial).color.setScalar(dim);
       });
-      group.rotation.y = animate ? Math.sin(clock.elapsedTime * 1.4) * 0.35 * k : 0;
+      faces.current[i]?.color.setScalar(dim);
+      // Hanging medals sway a touch; a picked one turns slowly to show its face.
+      const sway = animate && !framed ? Math.sin(clock.elapsedTime * 1.3 + i) * 0.04 : 0;
+      group.rotation.set(0, framed ? 0 : animate ? Math.sin(clock.elapsedTime * 1.4) * 0.45 * k : 0, sway * (1 - k));
     });
     if (spotlight.current) {
       const shown = picked >= 0 ? lifts.current[picked] : 0;
-      spotlight.current.intensity = 6 * shown;
+      spotlight.current.intensity = 8 * shown;
       spotlight.current.position.set(ROOM_AT[0] + layout.spot.x, ROOM_AT[1] + layout.spot.y + 1.6, ROOM_AT[2] + layout.spot.z + 1.4);
     }
   });
@@ -164,6 +201,11 @@ export function Trophies({ current }: { current: SectionId }) {
       {CREDENTIALS.map((c, i) => (
         <group key={c.id} ref={(el) => void (objects.current[i] = el)}>
           <Voxels boxes={layout.models[i]} shadows={false} />
+          {layout.placed[c.id].wall === "certificates" && (
+            <mesh geometry={face} position={[0, 0, 0.02]}>
+              <meshBasicMaterial ref={(el) => void (faces.current[i] = el)} color="#ffffff" toneMapped={false} fog={false} />
+            </mesh>
+          )}
           {here && (
             <mesh
               onPointerOver={(event) => {
@@ -185,7 +227,7 @@ export function Trophies({ current }: { current: SectionId }) {
                 trophies.pick(c.id);
               }}
             >
-              <boxGeometry args={[0.6, 0.7, 0.5]} />
+              {layout.placed[c.id].wall === "certificates" ? <boxGeometry args={[FRAME.w, FRAME.h, 0.2]} /> : <boxGeometry args={[0.5, 0.75, 0.3]} />}
               {/* Drawn fully see-through: it is there to be pointed at, not seen. */}
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>

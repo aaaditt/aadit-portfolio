@@ -85,7 +85,7 @@ export function Asks() {
   );
 }
 
-export type Row = { id: string; title: string; detail: string; tag?: string; href?: string };
+export type Row = { id: string; title: string; detail: string; tag?: string; href?: string; image?: string };
 
 /**
  * A short list of things that each stand somewhere in the world: certificates on the shelves,
@@ -115,10 +115,19 @@ function PickList({ id, heading, rows, store, note, sub = false }: { id?: string
               </span>
               <span className={styles.rowDetail}>{row.detail}</span>
             </button>
-            {row.href && (
-              <a href={row.href} className={styles.verify} target="_blank" rel="noreferrer">
-                Verify <span aria-hidden="true">▶</span>
-              </a>
+            {(row.href || row.image) && (
+              <span className={styles.rowLinks}>
+                {row.image && (
+                  <a href={row.image} className={styles.verify} target="_blank" rel="noreferrer">
+                    View <span aria-hidden="true">▶</span>
+                  </a>
+                )}
+                {row.href && (
+                  <a href={row.href} className={styles.verify} target="_blank" rel="noreferrer">
+                    Verify <span aria-hidden="true">▶</span>
+                  </a>
+                )}
+              </span>
             )}
           </li>
         ))}
@@ -139,11 +148,11 @@ export function Credentials({ list }: { list: Credential[] }) {
           sub
           heading={shelf.title}
           store={trophies}
-          rows={shelf.items.map((c) => ({ id: c.id, title: c.title, detail: `${c.from} · ${c.when}`, tag: c.sample ? "Sample" : undefined, href: c.link }))}
+          rows={shelf.items.map((c) => ({ id: c.id, title: c.title, detail: `${c.from} · ${c.when}`, tag: c.sample ? "Sample" : undefined, href: c.link, image: c.image }))}
         />
       ))}
       <p className={styles.listNote}>
-        {list.some((c) => c.sample) ? "Each has its place on the shelves inside the tent. Samples for now; the real ones are on the way." : "Each has its place on the shelves inside the tent."}
+        {list.some((c) => c.sample) ? "Each has its place on the walls inside the tent. Samples for now; the real ones are on the way." : "Each one is on the walls inside the tent: pick it to bring it forward."}
       </p>
     </section>
   );

@@ -69,7 +69,7 @@ const ASKS: Ask[] = [
     id: "earned",
     chip: "What have you earned?",
     says: "Come inside!",
-    answer: "Every certificate has its place on the shelves inside the tent, one shelf for each kind. They are listed just below too: pick one to bring it forward.",
+    answer: "Inside the tent: a wall of my certificates, framed, and a wall of medals beside it. They are listed just below too: pick one to bring it forward and read it.",
   },
   { id: "reach", chip: "How do I reach you?", says: "Leave me a note!", answer: "" },
   { id: "cv", chip: "Can I see your CV?", says: "It's in the tent.", answer: "" },
@@ -80,7 +80,7 @@ export const asks = () => ASKS.filter((a) => a.id !== "cv" || CV !== "");
 
 /**
  * A certificate: a course, a sports award, a hackathon or event, or any other kind. Each has its
- * place on the shelves inside the camp's tent, one shelf for each kind (see trophyRule.ts).
+ * place inside the camp's tent: framed on the certificate wall, or hung on the medal wall (see trophyRule.ts).
  */
 export type Credential = {
   id: string;
@@ -96,6 +96,10 @@ export type Credential = {
   kind: string;
   /** A page that proves it, such as a Coursera verify link. */
   link?: string;
+  /** A picture of the certificate itself, in /public/certs. With one it is framed on the certificate wall; without, it hangs as a medal. */
+  image?: string;
+  /** For a medal: which colour it is. */
+  medal?: "gold" | "silver" | "bronze";
   /** True for placeholders, whose title must then start "A placeholder". */
   sample?: boolean;
 };
@@ -105,17 +109,17 @@ export type Credential = {
  * his Atlas profile). Newest first within each kind; the kinds' shelves stand in the order below.
  */
 export const CREDENTIALS: Credential[] = [
-  { id: "google-ai-professional", kind: "ai", title: "Google AI Professional Certificate (7 courses)", from: "Google, on Coursera", when: "March 2026", link: "https://www.credly.com/go/b9epHuVW" },
-  { id: "anthropic-ai-fluency", kind: "ai", title: "AI Fluency for Students", from: "Anthropic", when: "2026" },
-  { id: "vanderbilt-prompt-engineering", kind: "ai", title: "Prompt Engineering for ChatGPT", from: "Vanderbilt University, on Coursera", when: "December 2025", link: "https://coursera.org/verify/0SJDMM93NJJ7" },
-  { id: "notion-ai", kind: "ai", title: "Notion AI for Beginners: Design a Product Launch", from: "Coursera Project Network", when: "March 2025", link: "https://coursera.org/verify/RKZ46XGDYXOV" },
-  { id: "google-python", kind: "code", title: "Crash Course on Python", from: "Google, on Coursera", when: "April 2026", link: "https://coursera.org/verify/JWBR5UV8STMW" },
-  { id: "nvidia-networking", kind: "code", title: "Introduction to Networking", from: "NVIDIA, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DV1ARCVI8X8J" },
-  { id: "meta-frontend", kind: "code", title: "Introduction to Front-End Development", from: "Meta, on Coursera", when: "July 2025", link: "https://coursera.org/verify/G77WQT7QHFXW" },
-  { id: "figma-framer-portfolio", kind: "design", title: "Design, Build & Publish your Portfolio with Figma & Framer", from: "Skillshare, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DQ6QG146J3JR" },
-  { id: "canva-linkedin-3d", kind: "design", title: "Graphic Design: Pop your LinkedIn with 3D Effect using Canva", from: "Coursera Project Network", when: "March 2026", link: "https://coursera.org/verify/6STHDSXDHB2S" },
-  { id: "canva-resume", kind: "design", title: "Build a Professional Resume using Canva", from: "Coursera Project Network", when: "February 2026", link: "https://coursera.org/verify/UMZE4JR55HMH" },
-  { id: "google-ux-foundations", kind: "design", title: "Foundations of User Experience (UX) Design", from: "Google, on Coursera", when: "February 2026", link: "https://coursera.org/verify/XME62UUMPKTV" },
+  { id: "google-ai-professional", kind: "ai", title: "Google AI Professional Certificate (7 courses)", from: "Google, on Coursera", when: "March 2026", link: "https://www.credly.com/go/b9epHuVW", image: "/certs/google-ai-professional.jpg" },
+  { id: "anthropic-ai-fluency", kind: "ai", title: "AI Fluency for Students", from: "Anthropic", when: "2026", image: "/certs/anthropic-ai-fluency.jpg" },
+  { id: "vanderbilt-prompt-engineering", kind: "ai", title: "Prompt Engineering for ChatGPT", from: "Vanderbilt University, on Coursera", when: "December 2025", link: "https://coursera.org/verify/0SJDMM93NJJ7", image: "/certs/vanderbilt-prompt-engineering.jpg" },
+  { id: "notion-ai", kind: "ai", title: "Notion AI for Beginners: Design a Product Launch", from: "Coursera Project Network", when: "March 2025", link: "https://coursera.org/verify/RKZ46XGDYXOV", image: "/certs/notion-ai.jpg" },
+  { id: "google-python", kind: "code", title: "Crash Course on Python", from: "Google, on Coursera", when: "April 2026", link: "https://coursera.org/verify/JWBR5UV8STMW", image: "/certs/google-python.jpg" },
+  { id: "nvidia-networking", kind: "code", title: "Introduction to Networking", from: "NVIDIA, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DV1ARCVI8X8J", image: "/certs/nvidia-networking.jpg" },
+  { id: "meta-frontend", kind: "code", title: "Introduction to Front-End Development", from: "Meta, on Coursera", when: "July 2025", link: "https://coursera.org/verify/G77WQT7QHFXW", image: "/certs/meta-frontend.jpg" },
+  { id: "figma-framer-portfolio", kind: "design", title: "Design, Build & Publish your Portfolio with Figma & Framer", from: "Skillshare, on Coursera", when: "March 2026", link: "https://coursera.org/verify/DQ6QG146J3JR", image: "/certs/figma-framer-portfolio.jpg" },
+  { id: "canva-linkedin-3d", kind: "design", title: "Graphic Design: Pop your LinkedIn with 3D Effect using Canva", from: "Coursera Project Network", when: "March 2026", link: "https://coursera.org/verify/6STHDSXDHB2S", image: "/certs/canva-linkedin-3d.jpg" },
+  { id: "canva-resume", kind: "design", title: "Build a Professional Resume using Canva", from: "Coursera Project Network", when: "February 2026", link: "https://coursera.org/verify/UMZE4JR55HMH", image: "/certs/canva-resume.jpg" },
+  { id: "google-ux-foundations", kind: "design", title: "Foundations of User Experience (UX) Design", from: "Google, on Coursera", when: "February 2026", link: "https://coursera.org/verify/XME62UUMPKTV", image: "/certs/google-ux-foundations.jpg" },
   { id: "badminton-university", kind: "sport", title: "Inter-University Badminton Medals", from: "BITS Pilani Dubai", when: "2024" },
   { id: "badminton-state", kind: "sport", title: "State-Level Badminton Player, Maharashtra", from: "Maharashtra", when: "2019" },
   { id: "badminton-district", kind: "sport", title: "District-Level Badminton Player, Raigad", from: "Raigad district", when: "2019" },

@@ -29,6 +29,9 @@ const RISE_VERTEX = `
     float riseE = 1.0 + 2.70158 * pow(riseK - 1.0, 3.0) + 1.70158 * pow(riseK - 1.0, 2.0);
     // Start deep enough that even the mountain tops are under water.
     transformed.y -= (1.0 - riseE) * 36.0 / instanceMatrix[1][1];
+    // A warm flash as it lands, as if it struck sparks, fading as it settles.
+    float riseRaw = (uRise - riseDistance * 0.035 - riseJitter) / 0.9;
+    vRiseFlash = smoothstep(0.55, 0.8, riseRaw) * (1.0 - smoothstep(0.85, 1.7, riseRaw));
   #endif`;
 
 /**
@@ -58,11 +61,14 @@ function addStage(shader: { uniforms: Record<string, unknown>; vertexShader: str
     );
 }
 
-function addRise(shader: { uniforms: Record<string, unknown>; vertexShader: string }) {
+function addRise(shader: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) {
   shader.uniforms.uRise = riseClock;
   shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", "#include <common>\nuniform float uRise;")
-    .replace("#include <begin_vertex>", `#include <begin_vertex>${RISE_VERTEX}`);
+    .replace("#include <common>", "#include <common>\nuniform float uRise;\nvarying float vRiseFlash;")
+    .replace("#include <begin_vertex>", `#include <begin_vertex>\nvRiseFlash = 0.0;${RISE_VERTEX}`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace("#include <common>", "#include <common>\nvarying float vRiseFlash;")
+    .replace("#include <fog_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * 1.6 + vec3(0.55, 0.32, 0.12), vRiseFlash * 0.7);\n#include <fog_fragment>");
 }
 
 /** A full-brightness material for lit things, which can also rise with the land. */

@@ -178,3 +178,9 @@
     transition: none;
   }
 }
+
+/* A row's links side by side: the picture, then the proof. */
+.rowLinks {
+  display: flex;
+  gap: 1rem;
+}

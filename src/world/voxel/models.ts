@@ -377,6 +377,39 @@ export function trophy(shape: "scroll" | "medal" | "badge" | "frame", tint: stri
   ];
 }
 
+/** A medal's metal, by its colour: the face, a darker rim, and a bright glint. */
+const METALS = {
+  gold: ["#f2c14e", "#b8862b", "#fff0b0"],
+  silver: ["#d9dde3", "#8f97a3", "#ffffff"],
+  bronze: ["#d08a4f", "#8c5a2e", "#f5c79a"],
+} as const;
+
+/**
+ * A medal hanging from its ribbon: the ribbon's top at the origin, the medal below it. A striped
+ * ribbon narrowing to a clasp, and a stepped round medal with a rim and a star in the middle.
+ */
+export function medal(colour: keyof typeof METALS): Box[] {
+  const [face, rim, glint] = METALS[colour];
+  const out: Box[] = [];
+  // the ribbon: two stripes of colour, stepping in towards the clasp
+  for (let i = 0; i < 5; i++) {
+    const y = -0.08 * (i + 1);
+    const half = 0.17 - i * 0.022;
+    out.push(b(-half, y, -0.02, half - 0.02, 0.08, 0.03, i % 2 ? K.blue : K.coral));
+    out.push(b(0.02, y, -0.02, half - 0.02, 0.08, 0.03, i % 2 ? K.coral : K.blue));
+    out.push(b(-0.02, y, -0.015, 0.04, 0.08, 0.03, K.cream));
+  }
+  // the clasp
+  out.push(b(-0.07, -0.47, -0.03, 0.14, 0.06, 0.05, rim));
+  // the medal: a stepped disc, its rim, then its face, and a star
+  const cy = -0.72;
+  const rows = [0.1, 0.17, 0.2, 0.2, 0.2, 0.17, 0.1];
+  rows.forEach((half, r) => out.push(b(-half, cy + (r - 3.5) * 0.06, -0.03, half * 2, 0.06, 0.05, rim)));
+  rows.slice(1, -1).forEach((half, r) => out.push(b(-(half - 0.04), cy + (r - 2.5) * 0.06, 0.0, (half - 0.04) * 2, 0.06, 0.04, face)));
+  out.push(b(-0.03, cy - 0.1, 0.03, 0.06, 0.2, 0.02, glint), b(-0.1, cy - 0.01, 0.03, 0.2, 0.06, 0.02, glint));
+  return out;
+}
+
 /** A paper plane, nose along +z, centred on the origin. */
 export function paperPlane(): Box[] {
   return [
@@ -412,8 +445,6 @@ export function camp(): Box[] {
     b(-0.9, 0, 2, 1.8, 0.3, 0.4, K.stoneD),
     b(-0.9, 0, 1, 0.4, 0.3, 1, K.stoneD),
     b(0.5, 0, 1, 0.4, 0.3, 1, K.stoneD),
-    b(-0.45, 0, 1.05, 0.9, 0.3, 0.25, K.woodD),
-    b(-0.15, 0, 1, 0.25, 0.3, 0.95, K.wood),
   ];
 }
 
