@@ -8,6 +8,7 @@ import { CLUBS } from "@/content/about";
 import { Clubs } from "@/ui/Asks";
 import { Card } from "@/ui/Card";
 import { Inventory } from "@/ui/Inventory";
+import { ProjectWall } from "@/ui/ProjectWall";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ section: string }> };
@@ -37,13 +38,13 @@ async function SectionCard({ params }: Props) {
   if (!section || projects.length === 0) notFound();
 
   return (
-    <Card>
+    <Card wide={section.layout === "wall"}>
       <Link href="/" className={styles.back}>
         <span aria-hidden="true">◀</span> Home
       </Link>
       <h1 className={styles.title}>{section.title}</h1>
       <p className={styles.blurb}>{section.blurb}</p>
-      <Inventory projects={projects} base={section.href} />
+      {section.layout === "wall" ? <ProjectWall projects={projects} base={section.href} /> : <Inventory projects={projects} base={section.href} />}
       {projects.some((p) => p.sample) && <p className={styles.note}>Pick one, or click it in the world. Samples for now; the real ones are on the way.</p>}
       {section.id === "events" && <Clubs list={CLUBS} />}
     </Card>

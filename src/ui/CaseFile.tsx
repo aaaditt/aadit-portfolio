@@ -1,0 +1,101 @@
+import Link from "next/link";
+import { liveLinks, neighbours, type Project } from "@/content/projects";
+import type { Section } from "@/content/sections";
+import { Card } from "./Card";
+import { ProjectThumb } from "./ProjectThumb";
+import { WorkingAt } from "./WorkingAt";
+import page from "@/app/[section]/page.module.css";
+import styles from "./ProjectWall.module.css";
+
+/** A link out of the card. Links to other sites open in a new tab, so the world keeps running. */
+export function ProjectLink({ link }: { link: { label: string; href: string } }) {
+  const arrow = <span aria-hidden="true">▶</span>;
+  return link.href.startsWith("http") ? (
+    <a href={link.href} className={page.button} target="_blank" rel="noreferrer">
+      {link.label} {arrow}
+    </a>
+  ) : (
+    <Link href={link.href} className={page.button}>
+      {link.label} {arrow}
+    </Link>
+  );
+}
+
+/**
+ * One project in a wall section, as a case file across the wide panel: the facts, a large
+ * screenshot, its results as big numbers, then what it is, who built it and with what.
+ */
+export function CaseFile({ section, project }: { section: Section; project: Project }) {
+  const { previous, next, position, count } = neighbours(project);
+  const links = liveLinks(project);
+
+  return (
+    <Card wide>
+      <Link href={section.href} className={page.back}>
+        <span aria-hidden="true">◀</span> {section.title}
+      </Link>
+      <div className={styles.caseHead}>
+        <div>
+          <h1 className={styles.caseTitle}>{project.title}</h1>
+          <p className={styles.caseMeta}>
+            {project.role} · {project.team} · {project.year}
+            {project.event ? ` · ${project.event}` : ""}
+          </p>
+        </div>
+        {links.length > 0 && (
+          <p className={page.links} style={{ marginTop: 0 }}>
+            {links.map((link) => (
+              <ProjectLink key={link.label} link={link} />
+            ))}
+          </p>
+        )}
+      </div>
+      <a className={styles.caseShot} href={links[0]?.href ?? undefined} target="_blank" rel="noreferrer" aria-label={links[0] ? `${links[0].label}: ${project.title}` : undefined}>
+        {project.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.cover} alt={`${project.title}, as it looks live`} />
+        ) : (
+          <ProjectThumb project={project} />
+        )}
+      </a>
+      {project.highlights && project.highlights.length > 0 && (
+        <ul className={styles.tiles} aria-label="Results">
+          {project.highlights.map((h) => (
+            <li key={h.label} className={styles.statTile}>
+              <span className={styles.statValue}>{h.value}</span>
+              <span className={styles.statLabel}>{h.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={styles.caseBody}>
+        <div className={styles.caseText}>
+          <p>{project.blurb}</p>
+          <p className={styles.outcomeLine}>{project.outcome}</p>
+        </div>
+        <div>
+          <dl className={page.stats} style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
+            <dt>Stack</dt>
+            <dd>{project.tools.join(", ")}</dd>
+            <dt>Status</dt>
+            <dd>{project.status}</dd>
+            <dt>Team</dt>
+            <dd>{project.team}</dd>
+          </dl>
+          <WorkingAt project={project} />
+        </div>
+      </div>
+      <nav className={page.pager} aria-label="More projects">
+        <Link href={`${section.href}/${previous.id}`} className={page.pageLink}>
+          <span aria-hidden="true">◀</span> {previous.title}
+        </Link>
+        <span className={page.position}>
+          {position} / {count}
+        </span>
+        <Link href={`${section.href}/${next.id}`} className={page.pageLink}>
+          {next.title} <span aria-hidden="true">▶</span>
+        </Link>
+      </nav>
+    </Card>
+  );
+}

@@ -4,12 +4,32 @@ import { PROJECTS, exhibitFor, getProject, liveLinks, mainLink, neighbours, proj
 
 const SECTIONS = ["design", "code", "events"] as const;
 
-test("each section with exhibits has exactly three projects, one per exhibit", () => {
+test("each section has a project for every exhibit; Code holds up to eight, the first three in the world", () => {
   for (const section of SECTIONS) {
-    expect(projectsIn(section)).toHaveLength(3);
     expect(EXHIBITS.filter((e) => e.section === section)).toHaveLength(3);
+    expect(projectsIn(section).length, section).toBeGreaterThanOrEqual(3);
   }
-  expect(PROJECTS).toHaveLength(9);
+  expect(projectsIn("code").length).toBeLessThanOrEqual(8);
+  expect(projectsIn("design")).toHaveLength(3);
+});
+
+test("only the projects that stand in the world say where they are", () => {
+  const extra = projectsIn("code").slice(3);
+  for (const p of extra) {
+    expect(exhibitFor(p.id), p.id).toBeUndefined();
+    expect(whereIs(p), p.id).toBe("");
+  }
+});
+
+test("a real code project has a picture or links, and its results are short enough for a tile", () => {
+  for (const p of projectsIn("code").filter((p) => !p.sample)) {
+    expect(p.links.length, p.id).toBeGreaterThan(0);
+    for (const h of p.highlights ?? []) {
+      expect(h.value.length, p.id).toBeLessThanOrEqual(8);
+      expect(h.label.length, p.id).toBeGreaterThan(5);
+    }
+    if (p.cover) expect(p.cover, p.id).toMatch(/^\/work\/[a-z0-9-]+\.(png|jpe?g|webp)$/);
+  }
 });
 
 test("every project can be linked to: a unique, URL-safe name", () => {
@@ -49,9 +69,11 @@ test("placeholders are clearly marked as samples, and say so in their one line",
 });
 
 test("you can step from each project to the next and back, round and round", () => {
-  const [first, second, third] = projectsIn("code");
-  expect(neighbours(first)).toEqual({ previous: third, next: second, position: 1, count: 3 });
-  expect(neighbours(third).next).toBe(first);
+  const list = projectsIn("code");
+  const [first, second] = list;
+  const last = list.at(-1)!;
+  expect(neighbours(first)).toEqual({ previous: last, next: second, position: 1, count: list.length });
+  expect(neighbours(last).next).toBe(first);
 });
 
 test("each project says where its exhibit stands", () => {
@@ -87,7 +109,8 @@ test("every project has something for the world to show, of the kind its section
   for (const p of PROJECTS) {
     expect(p.show, p.id).toBeDefined();
     expect(Boolean(p.show!.sheets), p.id).toBe(p.section === "design");
-    expect(Boolean(p.show!.parts), p.id).toBe(p.section === "code");
+    // Code builds are shown by their case file, not by a machine in the world.
+    if (p.section !== "code") expect(Boolean(p.show!.parts), p.id).toBe(false);
     expect(Boolean(p.show!.attendance), p.id).toBe(p.section === "events");
   }
 });
@@ -112,7 +135,7 @@ test("a design project has a few named sheets, each with something to say, endin
 });
 
 test("a code project has three to five working parts with short names, and says what comes out", () => {
-  for (const p of projectsIn("code")) {
+  for (const p of projectsIn("code").filter((p) => p.show?.parts)) {
     const parts = p.show!.parts!;
     expect(parts.length, p.id).toBeGreaterThanOrEqual(3);
     expect(parts.length, p.id).toBeLessThanOrEqual(5);

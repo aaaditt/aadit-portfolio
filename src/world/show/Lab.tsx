@@ -31,7 +31,8 @@ export function Lab({ current, project }: { current: SectionId; project: string 
   const hood = useRef<THREE.Group>(null);
   const cores = useRef<(THREE.Mesh | null)[]>([]);
   const lift = useRef(0);
-  const projects = useMemo(() => projectsIn("code"), []);
+  // The lab has three cores, one per terminal: the first three builds, the ones in the world.
+  const projects = useMemo(() => projectsIn("code").slice(0, M.LAB_CORES.length), []);
   const boxes = useMemo(() => M.labHood(), []);
   /** One material per project, shared by its row on the wall and its core. */
   const materials = useMemo(() => projects.map((p) => new THREE.MeshBasicMaterial({ color: p.colours[0], toneMapped: false })), [projects]);

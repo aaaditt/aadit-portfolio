@@ -62,6 +62,16 @@ const stagePoint = new THREE.Vector3();
 /** The screen wider than this has the card down its left side; the action is moved right of it. */
 const WIDE = 900;
 
+/**
+ * A wall section's panel takes the right of the screen (see page.module.css: min(62vw, 64rem)
+ * plus its margin), so the picture moves left until the action sits in the middle of what is left.
+ */
+function wallShift(width: number) {
+  const panel = Math.min(width * 0.62, 1024) + Math.min(40, width * 0.03);
+  const free = width - panel;
+  return width / 2 - free / 2;
+}
+
 type View = { position: [number, number, number]; target: [number, number, number] };
 /** At the camp, a question widens the view to take in whatever answers it. */
 const CAMP_VIEW: View = { position: [9.2, 12.4, 42.5], target: [0.4, 8.5, 24.5] };
@@ -264,7 +274,7 @@ export function CameraRig({ section, project, animate }: { section: Section; pro
     // the camera, so it arrives composed instead of sliding over afterwards.
     const opening = intro.get() === "playing";
     const share = opening ? landing.current : 1;
-    const wantX = (size.width >= WIDE ? -Math.min(240, size.width * 0.16) : 0) * share;
+    const wantX = (size.width >= WIDE ? (section.layout === "wall" ? wallShift(size.width) : -Math.min(240, size.width * 0.16)) : 0) * share;
     // A wide stage keeps the ordinary framing and lens.
     const lens = stage.wide ? 0 : stage.level;
     const wantY = (section.id === "home" ? 0 : size.height * viewDrop(lens, size.width)) * share;

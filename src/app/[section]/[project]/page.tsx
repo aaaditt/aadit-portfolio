@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getProject, liveLinks, neighbours, projectsIn } from "@/content/projects";
 import { getSection } from "@/content/sections";
 import { Card } from "@/ui/Card";
+import { CaseFile, ProjectLink } from "@/ui/CaseFile";
 import { ProjectThumb } from "@/ui/ProjectThumb";
 import { Parts, Sheets } from "@/ui/Sheets";
 import { WorkingAt } from "@/ui/WorkingAt";
@@ -37,26 +38,13 @@ export default function ProjectPage({ params }: Props) {
   );
 }
 
-/** A link out of the card. Links to other sites open in a new tab, so the world keeps running. */
-function ProjectLink({ link }: { link: { label: string; href: string } }) {
-  const arrow = <span aria-hidden="true">▶</span>;
-  return link.href.startsWith("http") ? (
-    <a href={link.href} className={styles.button} target="_blank" rel="noreferrer">
-      {link.label} {arrow}
-    </a>
-  ) : (
-    <Link href={link.href} className={styles.button}>
-      {link.label} {arrow}
-    </Link>
-  );
-}
-
 /** A project, shown like an item card in a game: its facts first, then picture, one line, and its stats. */
 async function ProjectCard({ params }: Props) {
   const { section: sectionId, project: projectId } = await params;
   const section = getSection(sectionId);
   const project = getProject(sectionId, projectId);
   if (!section || !project) notFound();
+  if (section.layout === "wall") return <CaseFile section={section} project={project} />;
 
   const { previous, next, position, count } = neighbours(project);
   const [main, ...others] = liveLinks(project);

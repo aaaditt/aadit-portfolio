@@ -12,6 +12,12 @@ export type Section = {
   blurb: string;
   /** What he says on getting there. Home has his greeting instead. */
   line?: string;
+  /**
+   * "wall": on a wide screen the page is a wide panel down the right, a wall of projects with
+   * real screenshots, and the world is framed in the space left of it. Otherwise a narrow card
+   * down the left.
+   */
+  layout?: "wall";
   /** Where the camera sits and what it looks at for this section. */
   camera: { position: Vec3; target: Vec3 };
 };
@@ -40,8 +46,9 @@ export const SECTIONS: Section[] = [
     label: "Code",
     href: "/code",
     title: "Code Lab",
-    blurb: "Apps, tools and experiments in software.",
-    line: "Pick a machine!",
+    blurb: "Things I've built: AI systems, data tools and hackathon builds, each with what came of it.",
+    line: "Pick a build!",
+    layout: "wall",
     camera: { position: [18.5, 20, 19], target: [15, 4.5, -7] },
   },
   {
