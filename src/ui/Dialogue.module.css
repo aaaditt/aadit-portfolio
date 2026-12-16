@@ -6,7 +6,7 @@
   z-index: 30;
   left: calc(var(--card-right) + 2rem);
   right: 2rem;
-  bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(7.2rem + env(safe-area-inset-bottom, 0px));
   max-width: 46rem;
   margin-inline: auto;
   padding: 1.15rem 1.3rem 1rem;
@@ -104,7 +104,7 @@
 .count {
   position: absolute;
   right: 1rem;
-  bottom: -0.8rem;
+  bottom: -0.95rem;
   padding: 0 0.4rem;
   font-family: var(--font-mono), monospace;
   font-size: 0.65rem;
@@ -145,12 +145,12 @@
     left: 0.75rem;
     right: 0.75rem;
     bottom: calc(var(--sheet-px, 13rem) + 0.75rem);
-    padding: 1rem 1rem 0.85rem;
+    padding: 0.8rem 0.9rem 0.7rem;
   }
 
   .text {
-    font-size: 0.95rem;
-    line-height: 1.45;
+    font-size: 0.92rem;
+    line-height: 1.4;
   }
 }
 

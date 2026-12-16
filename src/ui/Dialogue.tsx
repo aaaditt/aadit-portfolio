@@ -10,6 +10,11 @@ import { uiSpace } from "@/world/uiSpace";
 import { pagesOf } from "./dialogueRule";
 import styles from "./Dialogue.module.css";
 
+const subscribeWidth = (listener: () => void) => {
+  window.addEventListener("resize", listener);
+  return () => window.removeEventListener("resize", listener);
+};
+
 /** How fast he talks, in characters a second. */
 const PACE = 40;
 const PLACES = SECTIONS.filter((s) => s.id === "design" || s.id === "code" || s.id === "events");
@@ -62,7 +67,9 @@ export function Dialogue() {
   const ask = useSyncExternalStore(asked.subscribe, asked.get, () => "");
   const picked = useSyncExternalStore(trophies.subscribe, trophies.get, () => "");
   const answer = asks().find((a) => a.id === ask)?.answer ?? "";
-  const pages = useMemo(() => pagesOf(answer, 190), [answer]);
+  const narrow = useSyncExternalStore(subscribeWidth, () => window.innerWidth <= 560, () => false);
+  // About three lines a page on a phone, so the box stays low and the acting stays in view.
+  const pages = useMemo(() => pagesOf(answer, narrow ? 120 : 190), [answer, narrow]);
   const [page, setPage] = useState(0);
   const [typed, setTyped] = useState(0);
   const box = useRef<HTMLDivElement>(null);

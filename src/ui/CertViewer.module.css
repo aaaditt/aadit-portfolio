@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgb(10 12 20 / 0.95);
+  background: #0a0c14;
   cursor: zoom-out;
 }
 
@@ -47,7 +47,22 @@
   scroll-snap-stop: always;
 }
 
+/* Zoomed in (a double tap, or a click on a wide screen): the picture at full size, panned by dragging. */
+.zoomed {
+  display: block;
+  overflow: auto;
+  place-items: initial;
+}
+
+.zoomed .image {
+  max-width: none;
+  max-height: none;
+  width: 260%;
+  cursor: zoom-out;
+}
+
 .image {
+  cursor: zoom-in;
   max-width: min(100%, 1400px);
   max-height: 100%;
   width: auto;
@@ -131,6 +146,12 @@
   position: absolute;
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
   right: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .slide {
+    padding: 0.5rem 0.25rem 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

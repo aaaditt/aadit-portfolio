@@ -244,10 +244,14 @@
     margin-inline: -1.1rem;
     padding: 0.1rem 1.1rem 0.4rem;
     scroll-padding-inline: 1.1rem;
+    /* Fades out at the right edge, so it reads as a row that scrolls on. */
+    mask-image: linear-gradient(90deg, #000 84%, transparent);
   }
 
   .chip {
     flex: none;
     white-space: nowrap;
+    min-height: 38px;
+    padding: 0.45rem 0.7rem;
   }
 }

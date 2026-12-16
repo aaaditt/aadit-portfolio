@@ -28,7 +28,7 @@ export function Asks() {
   );
 
   return (
-    <section ref={section} className={styles.asks} aria-label="Ask me" data-keep>
+    <section ref={section} className={styles.asks} aria-label="Ask me" data-keep data-asks>
       <h2 className={styles.heading}>Ask me</h2>
       <div className={styles.chips} role="group" aria-label="Questions">
         {list.map((a) => (
@@ -45,14 +45,9 @@ export function Asks() {
               // to him acting out the answer and the box he speaks it in.
               if (asking && window.innerWidth <= 560) {
                 sheetTo("peek");
-                // Scroll the questions to the top of the strip, just under its handle, once it has settled.
-                const line = () => {
-                  const card = section.current?.closest("main");
-                  const handle = card?.firstElementChild as HTMLElement | null;
-                  if (card && section.current) card.scrollTop = section.current.offsetTop - (handle?.offsetHeight ?? 28) - 6;
-                };
-                line();
-                setTimeout(line, 400);
+                // The strip shows only the questions (see page.module.css), from the top.
+                const card = section.current?.closest("main");
+                if (card) card.scrollTop = 0;
               }
             }}
           >

@@ -360,6 +360,8 @@
     padding: 0 1.1rem 1.2rem;
     background: var(--panel-staged);
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--card-edge) transparent;
     transition:
       max-height 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
       background-color var(--theme-fade) ease,
@@ -371,6 +373,11 @@
   .card[data-height="peek"] {
     max-height: 7.5rem;
     overflow: hidden;
+  }
+
+  /* A page with questions shows only them in the strip, never a half-cut line of something else. */
+  .card[data-height="peek"]:has([data-asks]) > :not(.handle):not([data-asks]) {
+    display: none;
   }
 
   .card[data-height="full"] {

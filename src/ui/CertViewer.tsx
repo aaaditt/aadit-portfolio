@@ -24,6 +24,14 @@ export function CertViewer({ list }: { list: Credential[] }) {
   const strip = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const down = useRef<{ x: number; y: number } | null>(null);
+  /** Zoomed in on the picture, to read its small print; a swipe then pans instead of moving on. */
+  const [zoomed, setZoomed] = useState(false);
+  const lastTap = useRef(0);
+  const [zoomedOn, setZoomedOn] = useState(picked);
+  if (zoomedOn !== picked) {
+    setZoomedOn(picked);
+    setZoomed(false);
+  }
 
   // Open a moment after a certificate is picked; close as soon as none is.
   useEffect(() => {
@@ -80,6 +88,7 @@ export function CertViewer({ list }: { list: Credential[] }) {
       <div
         ref={strip}
         className={styles.strip}
+        style={zoomed ? { scrollSnapType: "none", overflowX: "hidden" } : undefined}
         onScroll={(event) => {
           // A swipe that settles on another certificate picks it, so the wall follows.
           const el = event.currentTarget;
@@ -92,13 +101,21 @@ export function CertViewer({ list }: { list: Credential[] }) {
           const d = down.current;
           down.current = null;
           // Swiped down: close.
-          if (d && event.clientY - d.y > 90 && Math.abs(event.clientX - d.x) < 60) trophies.clear();
+          if (!zoomed && d && event.clientY - d.y > 90 && Math.abs(event.clientX - d.x) < 60) trophies.clear();
         }}
       >
         {framed.map((c) => (
-          <figure key={c.id} className={styles.slide} onClick={(event) => event.target === event.currentTarget && trophies.clear()}>
+          <figure key={c.id} className={`${styles.slide} ${zoomed && c.id === current.id ? styles.zoomed : ""}`} onClick={(event) => event.target === event.currentTarget && trophies.clear()}>
             {/* eslint-disable-next-line @next/next/no-img-element -- the certificate at its full size, to be read */}
-            <img className={styles.image} src={c.image!.replace("/certs/", "/certs/full/")} alt={`${c.title}, from ${c.from}`} width={2400} height={1855} loading={c.id === current.id ? "eager" : "lazy"} />
+            <img className={styles.image} src={c.image!.replace("/certs/", "/certs/full/")} alt={`${c.title}, from ${c.from}`} width={2400} height={1855} loading={c.id === current.id ? "eager" : "lazy"}
+              onClick={() => {
+                // A double tap on a phone, or a click with a mouse, zooms in and back out.
+                const now = performance.now();
+                const mouse = window.matchMedia("(pointer: fine)").matches;
+                if (mouse || now - lastTap.current < 320) setZoomed((z) => !z);
+                lastTap.current = now;
+              }}
+            />
           </figure>
         ))}
       </div>
