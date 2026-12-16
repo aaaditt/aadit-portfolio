@@ -12,8 +12,7 @@
   text-transform: uppercase;
   color: var(--paper);
   text-shadow:
-    2px 2px 0 rgb(28 36 56 / 0.6),
-    0 0 8px rgb(23 32 43 / 0.75);
+    0 0 6px rgb(23 32 43 / 0.55);
   margin-bottom: 0.55rem;
 }
 
@@ -28,11 +27,9 @@
   gap: 0.12em;
   align-items: flex-end;
   padding: 0.05em 0 0.1em;
-  /* Clean white pixel letters, as they look at night: no outline. A hard pixel shadow suits the
-     font, and a soft glow keeps them readable over a bright sky. */
-  filter:
-    drop-shadow(0.05em 0.05em 0 rgb(28 36 56 / 0.5))
-    drop-shadow(0 0 0.2em rgb(23 32 43 / 0.45));
+  /* Plain white pixel letters, as they look at night: no outline and no hard shadow, only a faint
+     glow so they still read over a bright sky. */
+  filter: drop-shadow(0 0 0.16em rgb(23 32 43 / 0.35));
   margin-bottom: 1.1rem;
 }
 
