@@ -52,7 +52,7 @@
 }
 
 .leadItem .shot {
-  flex: 0 0 52%;
+  flex: 0 0 44%;
   aspect-ratio: auto;
   min-height: 17rem;
   border-bottom: 0;
@@ -173,7 +173,8 @@
 .number strong {
   display: block;
   margin-bottom: 0.2rem;
-  font-size: 1.9rem;
+  font-size: 1.65rem;
+  white-space: nowrap;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -328,6 +329,29 @@
 
   .caseBody {
     grid-template-columns: 1fr;
+  }
+
+  /* On a phone the numbers sit side by side as small tiles, not a tall stack. */
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+    gap: 0.4rem;
+  }
+
+  .statTile {
+    padding: 0.5rem 0.55rem;
+  }
+
+  .statValue {
+    font-size: 1.2rem;
+  }
+
+  .statLabel {
+    font-size: 0.7rem;
+  }
+
+  /* A drawn stand-in picture needs less height than a real screenshot. */
+  .leadItem .shot:has(.thumb) {
+    aspect-ratio: 16 / 7;
   }
 }
 

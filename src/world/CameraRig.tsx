@@ -64,11 +64,13 @@ const stagePoint = new THREE.Vector3();
 const WIDE = 900;
 
 /**
- * A wall section's panel takes the right of the screen (see page.module.css: min(62vw, 64rem)
- * plus its margin), so the picture moves left until the action sits in the middle of what is left.
+ * A wall section's panel takes the right of the screen (see [section]/page.module.css:
+ * min(50vw, 48rem) plus its margin), so the picture moves left until the action sits in the
+ * middle of what is left.
  */
+const WALL_PANEL = (width: number) => Math.min(width * 0.5, 768) + Math.min(40, width * 0.03);
 function wallShift(width: number) {
-  const panel = Math.min(width * 0.62, 1024) + Math.min(40, width * 0.03);
+  const panel = WALL_PANEL(width);
   const free = width - panel;
   return width / 2 - free / 2;
 }
@@ -78,7 +80,7 @@ function wallShift(width: number) {
  * fits in it, instead of showing a slice of it. The narrower the strip, the further back.
  */
 function wallPullBack(width: number) {
-  const panel = Math.min(width * 0.62, 1024) + Math.min(40, width * 0.03);
+  const panel = WALL_PANEL(width);
   const free = Math.max(0.2, (width - panel) / width);
   return Math.min(2, 1 + (1 / free - 1) * WALL_BACK);
 }
