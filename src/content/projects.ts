@@ -174,7 +174,6 @@ export const PROJECTS: Project[] = [
       { src: "/work/trip-planner/calendar.jpg", caption: "The calendar: drag places onto days; the route draws itself." },
     ],
     links: [
-      { label: "Live site", href: "https://trip-self-six.vercel.app" },
       { label: "Code", href: "https://github.com/aaaditt/georgia-trip" },
     ],
     cover: "/work/trip-planner.jpg",
@@ -338,8 +337,7 @@ export const PROJECTS: Project[] = [
       "Built with Abhishekh Verma for the NOVA Hackathon 2026, where it reached the national Grand Finale.",
       "The model finds ships in Sentinel-1 radar; the map matches them against public AIS tracking to screen 300 shadow-fleet tankers.",
     ],
-    myPart: "I wrote the code: the data pipeline, the radar models and the map.",
-    myPartDraft: true,
+    myPart: "I built the whole thing: the data pipeline, the radar models and the map.",
     story: {
       problem: "Since 2022 a shadow fleet of ageing tankers has kept sanctioned Russian oil moving by changing names, flags and radio identities. Oil traders want to know whether that hidden supply is rising or falling, and where it goes.",
       decisions: "Follow every identity that carries a ship's IMO number, not just its current name, then find each tanker in Sentinel-1 radar from its AIS position. Every model is measured against data it never saw, and every result is published on the site.",
@@ -370,8 +368,7 @@ export const PROJECTS: Project[] = [
       { value: "83%", label: "on cities the model never saw" },
       { value: "96%", label: "the exact weekday, across 33 cities" },
     ],
-    myPart: "I built the data pipeline, the models and the interactive site.",
-    myPartDraft: true,
+    myPart: "I built the whole thing: the data pipeline, the models and the interactive site.",
     links: [
       { label: "Live site", href: "https://groundtruth-seismic.vercel.app" },
       { label: "Video", href: "https://groundtruth-seismic.vercel.app/watch.html" },
@@ -448,8 +445,7 @@ export const PROJECTS: Project[] = [
       { value: "24/24", label: "demo legs: on-device matches the server" },
       { value: "Real", label: "Meta glasses footage in the HUD demo" },
     ],
-    myPart: "I wrote the code: the routing model, the offline app and the glasses demo.",
-    myPartDraft: true,
+    myPart: "I built the whole thing: the routing model, the offline app and the glasses demo.",
     story: {
       problem: "Map apps optimise for distance. For a wheelchair user the shortest route is often impassable, even though OpenStreetMap already records kerbs, steps and step-free access, and guidance stops inside stations and wherever the signal drops.",
       decisions: "Score every street for each traveller (wheelchair, cane, low vision) and explain each route in plain words, with a realistic ETA and how far to trust the data. The same model runs on the phone, so a whole day works offline.",
