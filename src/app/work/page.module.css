@@ -139,3 +139,46 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
+
+.kicker {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--panel-accent);
+}
+
+/* Who he is at a glance: studying, roles, focus, where. */
+.facts {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.8rem;
+}
+
+.facts dt {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--panel-soft);
+  padding-top: 0.2rem;
+}
+
+.facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .facts div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}

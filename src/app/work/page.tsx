@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { ABOUT, contactHref, contactsReady } from "@/content/about";
+import { ABOUT, CV, contactHref, contactsReady } from "@/content/about";
 import { liveLinks, myPartFor, projectsIn, topWork } from "@/content/projects";
 import { HOME, SECTIONS } from "@/content/sections";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Everything on one page",
-  description: "Aadit's work as a plain list: what he made, his part in it and what came of it.",
+  title: "Recruiter view",
+  description: "Aadit's profile on one plain page: education, roles, his best work, his part in it and what came of it.",
 };
 
 /**
- * Everything on one plain page, without the world: for someone in a hurry, a slow connection,
- * a screen reader or a search engine. It reads the same content files as the world does.
+ * The recruiter view: everything on one plain page, without the world, for someone hiring, in a
+ * hurry, on a slow connection, using a screen reader, or a search engine. Who he is first, then
+ * the three to read, then everything. It reads the same content files as the world does.
  */
 export default function WorkPage() {
   const contacts = contactsReady();
@@ -23,7 +24,16 @@ export default function WorkPage() {
       <div className={styles.column}>
         <header className={styles.header}>
           <h1 className={styles.name}>{HOME.title}</h1>
+          <p className={styles.kicker}>Recruiter view</p>
           <p className={styles.lead}>{ABOUT.intro}</p>
+          <dl className={styles.facts}>
+            {ABOUT.facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.text}</dd>
+              </div>
+            ))}
+          </dl>
           {contacts.length > 0 && (
             <ul className={styles.contacts}>
               {contacts.map((c) => (
@@ -31,6 +41,11 @@ export default function WorkPage() {
                   <a href={contactHref(c)}>{c.id === "email" ? c.value : c.label}</a>
                 </li>
               ))}
+              {CV && (
+                <li>
+                  <a href={CV}>Résumé (PDF)</a>
+                </li>
+              )}
             </ul>
           )}
         </header>

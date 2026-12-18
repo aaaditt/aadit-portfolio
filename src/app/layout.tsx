@@ -9,7 +9,8 @@ import { ListLink } from "@/ui/ListLink";
 import { ResetView } from "@/ui/ResetView";
 import { SheetCaption } from "@/ui/SheetCaption";
 import { SpeechBubble } from "@/ui/SpeechBubble";
-import { THEME_SCRIPT } from "@/ui/themeRule";
+import { Tour } from "@/ui/Tour";
+import { ARRIVAL_THEME } from "@/ui/themeRule";
 import { ValleyTags } from "@/ui/ValleyTags";
 import { World } from "@/world/World";
 import "./globals.css";
@@ -40,17 +41,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-intro starts as "pending" so the page stays hidden until the world decides whether to play the opening.
-    // data-theme is set by the head script before first paint, which is why hydration warnings are suppressed here.
+    // data-theme starts at day on every visit; the night switch changes it on the page, so hydration warnings are suppressed here.
     <html
       lang="en"
       data-intro="pending"
-      data-theme="day"
+      data-theme={ARRIVAL_THEME}
       suppressHydrationWarning
       className={`${body.variable} ${mono.variable} ${display.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body>
         <noscript>
           <style>{`.reveal { opacity: 1 !important; transform: none !important; }`}</style>
@@ -78,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <ListLink />
           <IntroOverlay />
+          <Tour />
         </Suspense>
         {/* Counts visits for the Vercel Analytics page. It sends no cookies and does nothing in local dev. */}
         <Analytics />

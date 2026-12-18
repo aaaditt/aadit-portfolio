@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { engine, sfx } from "./engine";
-import { SOUND_KEY, initialSound } from "./soundRule";
 
 let on = false;
 let ready = false;
@@ -12,23 +11,15 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-function save(value: boolean) {
-  try {
-    localStorage.setItem(SOUND_KEY, value ? "on" : "off");
-  } catch {
-    // Storage can be blocked; the choice then lasts until the page is closed.
-  }
-}
-
 /**
- * On first use, read the visitor's last choice. If they had sound on, it comes back on with
- * their first click or key press, as browsers will not play audio before that.
+ * Every visit arrives with sound on. Browsers will not play audio before the visitor's first
+ * click, tap or key press, so the music starts then. Muting lasts until the page is closed.
  */
 function prepare() {
   if (ready || typeof window === "undefined") return;
   ready = true;
-  on = initialSound(stored());
-  if (on) {
+  on = true;
+  {
     const wake = () => {
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
@@ -40,17 +31,7 @@ function prepare() {
   document.addEventListener("visibilitychange", () => engine.pause(document.hidden));
 }
 
-/** The visitor's saved choice, "on" or "off", or null if they have never chosen. */
-function stored(): string | null {
-  try {
-    return localStorage.getItem(SOUND_KEY);
-  } catch {
-    return null;
-  }
-}
-
 export const soundSetting = {
-  stored,
   get() {
     prepare();
     return on;
@@ -58,7 +39,6 @@ export const soundSetting = {
   set(next: boolean) {
     prepare();
     on = next;
-    save(next);
     if (next) {
       engine.start();
       // A little chime to say it worked.

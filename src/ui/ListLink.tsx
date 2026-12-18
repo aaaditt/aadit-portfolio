@@ -6,7 +6,7 @@ import { isListPage } from "./listPage";
 import styles from "./ListLink.module.css";
 
 /**
- * The way to the plain list of everything, in the corner of every page, and the way back from it.
+ * The way to the recruiter view, a plain page of everything, in the corner of every page, and back.
  * A visitor in a hurry is never more than one press from the facts.
  */
 export function ListLink() {
@@ -17,7 +17,7 @@ export function ListLink() {
     </Link>
   ) : (
     <Link href="/work" className={`${styles.link} reveal`}>
-      List view
+      Recruiter view
     </Link>
   );
 }

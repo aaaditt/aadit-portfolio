@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { contactHref, contactsReady } from "@/content/about";
-import { topWork } from "@/content/projects";
 import { PixelLetter } from "@/ui/pixelArt";
 import { ReplayIntro } from "@/ui/ReplayIntro";
+import { TourButton } from "@/ui/TourButton";
 import styles from "./page.module.css";
 
 const NAME = "AADIT";
@@ -21,17 +21,16 @@ export default function Home() {
       </h1>
       <div className={`${styles.plate} reveal`} style={{ "--reveal-delay": "0.75s" } as CSSProperties}>
         <p className={styles.line}>Computer Science student at BITS Pilani Dubai. I design and build AI agents, data systems and web apps.</p>
-        {/* The quick way in, for someone with a minute: the three to read first, and how to get in touch. */}
-        <nav className={styles.quick} aria-label="Quick links">
-          <p>
-            <span className={styles.quickLabel}>Start with</span>
-            {topWork().map((p, i) => (
-              <span key={p.id}>
-                {i > 0 && <span aria-hidden="true"> · </span>}
-                <Link href={`/${p.section}/${p.id}`}>{p.title}</Link>
-              </span>
-            ))}
-          </p>
+        {/* Two ways in: a guided walk round the valley, or the plain page for someone hiring. */}
+        <div className={styles.ways}>
+          <TourButton className={styles.wayMain}>
+            <span aria-hidden="true">▶</span> Take the tour
+          </TourButton>
+          <Link href="/work" className={styles.way}>
+            Recruiter view
+          </Link>
+        </div>
+        <nav className={styles.quick} aria-label="Contact">
           <p>
             <span className={styles.quickLabel}>Reach me</span>
             {contactsReady().map((c, i) => (
@@ -42,8 +41,6 @@ export default function Home() {
                 </a>
               </span>
             ))}
-            <span aria-hidden="true"> · </span>
-            <Link href="/work">One-page view</Link>
           </p>
         </nav>
         <p className={styles.hint}>Or pick a place from the bar below, or click one in the world.</p>
