@@ -27,7 +27,7 @@ export default function Home() {
             <span aria-hidden="true">▶</span> Take the tour
           </TourButton>
           <Link href="/work" className={styles.way}>
-            Recruiter view
+            Portfolio summary
           </Link>
         </div>
         <nav className={styles.quick} aria-label="Contact">

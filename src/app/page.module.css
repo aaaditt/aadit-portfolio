@@ -115,7 +115,7 @@
   }
 }
 
-/* The two ways in: the tour is the main button, the recruiter view the outline beside it. */
+/* The two ways in: the tour is the main button, the portfolio summary the outline beside it. */
 .ways {
   display: flex;
   flex-wrap: wrap;

@@ -75,7 +75,7 @@ export function Tour() {
               </a>
             )}
             <Link className={styles.back} href="/work" onClick={() => tour.end()}>
-              Recruiter view
+              Portfolio summary
             </Link>
           </>
         ) : (

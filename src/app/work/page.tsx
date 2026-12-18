@@ -7,12 +7,12 @@ const FULL_NAME = "Aadit Chandra";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Recruiter view",
+  title: "Portfolio summary",
   description: "Aadit's profile on one plain page: education, roles, his best work, his part in it and what came of it.",
 };
 
 /**
- * The recruiter view: everything on one plain page, without the world, for someone hiring, in a
+ * The portfolio summary: everything on one plain page, without the world, for someone hiring, in a
  * hurry, on a slow connection, using a screen reader, or a search engine. Who he is first, then
  * the three to read, then everything. It reads the same content files as the world does.
  */
@@ -30,7 +30,7 @@ export default function WorkPage() {
       <div className={styles.column}>
         <header className={styles.header}>
           <h1 className={styles.name}>{FULL_NAME}</h1>
-          <p className={styles.kicker}>Recruiter view</p>
+          <p className={styles.kicker}>Portfolio summary</p>
           <p className={styles.lead}>{ABOUT.intro}</p>
           <dl className={styles.facts}>
             {ABOUT.facts.map((f) => (
