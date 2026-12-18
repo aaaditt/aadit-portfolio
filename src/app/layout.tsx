@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import { BottomBar } from "@/ui/BottomBar";
 import { DoorFade } from "@/ui/DoorFade";
@@ -28,7 +29,7 @@ export const viewport: Viewport = { colorScheme: "light dark" };
 
 export const metadata: Metadata = {
   // Where the site lives, so the link preview picture gets a full address.
-  metadataBase: new URL("https://aadit-portfolio-one.vercel.app"),
+  metadataBase: new URL("https://www.aaditchandra.com"),
   title: { default: "Aadit · portfolio", template: "%s · Aadit" },
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "Aadit · portfolio", title: "Aadit · portfolio", description: DESCRIPTION },
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ListLink />
           <IntroOverlay />
         </Suspense>
+        {/* Counts visits for the Vercel Analytics page. It sends no cookies and does nothing in local dev. */}
+        <Analytics />
       </body>
     </html>
   );

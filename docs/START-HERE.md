@@ -1,6 +1,6 @@
 # Start here (for a new session)
 
-Aadit's portfolio is a voxel valley in the browser. It is live at https://aadit-portfolio-one.vercel.app, and every push to `main` deploys.
+Aadit's portfolio is a voxel valley in the browser. It is live at https://www.aaditchandra.com (also https://aadit-portfolio-one.vercel.app), and every push to `main` deploys.
 
 ## Where things stand (2026-12-16)
 
