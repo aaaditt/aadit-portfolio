@@ -15,8 +15,8 @@ const title = (href: string) => {
  * have. The last stop offers the two ways to get in touch.
  */
 const STOPS: [href: string, text: string][] = [
-  ["/design", "Interfaces I designed and built. Each easel holds one project; pick any to open its case file."],
-  ["/design/cairn", "My UXcelerate! 2026 entry. Open Live site to try the guided walkthrough, mission audio and all."],
+  ["/design", "Posters, apps and tools I designed. Each easel holds one project; pick any to open its case file."],
+  ["/design/posters", "Posters I made for IEEE BPDC events. Scroll down and open any one full size."],
   ["/code", "Things I've built, one per terminal. The next three are the ones to see first."],
   ["/code/meccha-campus", "Play the promo video in the card, then scroll down for the gallery and how the event went."],
   ["/code/baseera", "Look for 24/24: the routing model on the phone makes the same calls as the server, even offline."],

@@ -4,12 +4,12 @@ import { PROJECTS, TOP_WORK, exhibitFor, myPartFor, topWork, getProject, liveLin
 
 const SECTIONS = ["design", "code", "events"] as const;
 
-test("each section has a project for every exhibit; Code holds up to eight, the first three in the world", () => {
+test("each section has a project for every exhibit; Code holds up to ten, the first three in the world", () => {
   for (const section of SECTIONS) {
     expect(EXHIBITS.filter((e) => e.section === section)).toHaveLength(3);
     expect(projectsIn(section).length, section).toBeGreaterThanOrEqual(3);
   }
-  expect(projectsIn("code").length).toBeLessThanOrEqual(8);
+  expect(projectsIn("code").length).toBeLessThanOrEqual(10);
   expect(projectsIn("events").length).toBeLessThanOrEqual(8);
   expect(projectsIn("design").length).toBeLessThanOrEqual(8);
 });

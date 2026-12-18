@@ -98,12 +98,17 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
       </div>
       {project.story && <Story story={project.story} />}
       {project.gallery && project.gallery.length > 0 && (
-        <ul className={styles.gallery} aria-label="More pictures">
+        <ul
+          className={`${styles.gallery} ${project.galleryShape === "poster" ? styles.posterGallery : ""}`}
+          aria-label="More pictures"
+        >
           {project.gallery.map((shot) => (
             <li key={shot.src}>
               <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shot.src} alt={shot.caption} loading="lazy" />
+                <a href={shot.src} target="_blank" rel="noreferrer" title="Open full size">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={shot.src} alt={shot.caption} loading="lazy" />
+                </a>
                 <figcaption>{shot.caption}</figcaption>
               </figure>
             </li>

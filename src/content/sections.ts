@@ -39,7 +39,7 @@ export const SECTIONS: Section[] = [
     label: "Design",
     href: "/design",
     title: "Design Studio",
-    blurb: "Interfaces and tools, from competition entries to this site itself.",
+    blurb: "Posters, interfaces and tools, from club events to this site itself.",
     line: "Pick one!",
     layout: "wall",
     camera: { position: [-17, 16, 15], target: [-18, 5, -8] },
