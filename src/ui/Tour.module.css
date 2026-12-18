@@ -1,15 +1,16 @@
-/* The tour's panel: a dark card like the tip, above the bar, on the side the page leaves free. */
+/* The tour speaks like his dialogue box: a cream panel with the navy edge and a hard pixel
+   shadow, his name on a tab over the top edge, square buttons, and pixel squares for progress. */
 .panel {
   position: fixed;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
+  top: calc(1.6rem + env(safe-area-inset-top, 0px));
   z-index: 30;
   width: min(24rem, calc(100vw - 2rem));
-  padding: 0.95rem 1rem 0.9rem;
-  border-radius: 14px;
-  background: #1a1206;
-  color: #fff;
-  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.6);
-  animation: tourIn 0.35s ease both;
+  padding: 1.2rem 1.2rem 1.35rem;
+  color: var(--panel-ink);
+  background: var(--panel);
+  border: 2px solid var(--card-edge);
+  box-shadow: 5px 5px 0 0 var(--card-shadow);
+  animation: rise 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
 .panel[data-side="left"] {
@@ -19,152 +20,174 @@
 /* About: low on the right, clear of his face and his speech bubble. */
 .panel[data-side="right"] {
   top: auto;
-  bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
-  right: 1.25rem;
+  bottom: calc(6.8rem + env(safe-area-inset-bottom, 0px));
+  right: 1.5rem;
 }
 
-@keyframes tourIn {
+@keyframes rise {
   from {
+    translate: 0 0.8rem;
     opacity: 0;
-    transform: translateY(10px);
   }
 }
 
-.count {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #ffb347;
+/* His name, on a tab over the top edge, as in the dialogue box. */
+.tab {
+  position: absolute;
+  top: -0.85rem;
+  left: 1rem;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-display), monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--panel);
+  background: var(--panel-accent);
+  border: 2px solid var(--card-edge);
 }
 
 .title {
-  margin-top: 0.3rem;
   font-family: var(--font-display), monospace;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 400;
   line-height: 1.15;
-  outline: none;
+  padding-right: 1.5rem;
 }
 
 .text {
   margin-top: 0.4rem;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   line-height: 1.5;
-  color: #f1ece2;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.8rem;
+  margin-top: 0.85rem;
 }
 
+/* Square buttons with the navy edge, like the rest of the site's. */
 .next,
-.back,
-.end {
+.back {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  min-height: 36px;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
+  min-height: 38px;
+  padding: 0.45rem 0.85rem;
+  border: 2px solid var(--card-edge);
   font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .next {
-  border: 0;
-  background: #ffb347;
-  color: #1a1206;
-  font-weight: 700;
+  background: var(--panel-ink);
+  color: var(--panel);
+  box-shadow: 3px 3px 0 0 var(--card-shadow);
 }
 
 .back {
-  border: 1px solid rgb(255 255 255 / 0.35);
   background: transparent;
-  color: #fff;
+  color: var(--panel-ink);
 }
 
-.end {
-  margin-left: auto;
-  padding-inline: 0.3rem;
-  border: 0;
-  background: transparent;
-  color: #c9c2b4;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.next:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--card-shadow);
+}
+
+.back:hover {
+  background: var(--panel-hover);
 }
 
 .next:focus-visible,
 .back:focus-visible,
-.end:focus-visible {
-  outline: 2px solid #fff;
+.close:focus-visible {
+  outline: 3px solid var(--panel-accent);
   outline-offset: 2px;
 }
 
-.progress {
-  height: 3px;
-  margin-top: 0.8rem;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.15);
+.close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  opacity: 0.6;
 }
 
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: #ffb347;
-  transition: width 0.3s ease;
+.close:hover {
+  opacity: 1;
 }
 
-/* On a phone it is a compact strip at the top, so the character and the sheet keep the screen. */
+/* One pixel square per stop, on a tab under the bottom edge. */
+.pips {
+  position: absolute;
+  right: 1rem;
+  bottom: -0.7rem;
+  display: flex;
+  gap: 3px;
+  padding: 0.25rem 0.4rem;
+  background: var(--panel);
+  border: 2px solid var(--card-edge);
+}
+
+.pip {
+  width: 7px;
+  height: 7px;
+  background: var(--panel-line);
+}
+
+.pip[data-on="true"] {
+  background: var(--panel-accent);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone: a compact box at the top, so the character and the sheet keep the screen. */
 @media (max-width: 899px) {
   .panel,
   .panel[data-side] {
-    top: calc(0.6rem + env(safe-area-inset-top, 0px));
+    top: calc(1.2rem + env(safe-area-inset-top, 0px));
     bottom: auto;
-    left: 0.6rem;
-    right: 0.6rem;
+    left: 0.75rem;
+    right: 0.75rem;
     width: auto;
-    padding: 0.55rem 0.75rem 0.6rem;
+    padding: 0.85rem 0.85rem 1rem;
   }
 
   .title {
-    display: inline;
-    margin: 0 0 0 0.4rem;
-    font-size: 0.95rem;
-  }
-
-  .count {
-    display: inline;
+    font-size: 1.05rem;
   }
 
   .text {
     margin-top: 0.25rem;
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     line-height: 1.4;
   }
 
   .actions {
-    margin-top: 0.45rem;
-    gap: 0.4rem;
+    margin-top: 0.55rem;
   }
 
   .next,
-  .back,
-  .end {
-    min-height: 32px;
+  .back {
+    min-height: 34px;
     padding: 0.3rem 0.7rem;
-  }
-
-  .progress {
-    margin-top: 0.5rem;
   }
 }
 
@@ -173,4 +196,3 @@
     animation: none;
   }
 }
-

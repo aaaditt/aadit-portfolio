@@ -65,11 +65,11 @@ export function Tips() {
       <p>
         {other === "night" ? (
           <>
-            See how the town looks at night: tap <b>☾ Night</b>.
+            See how the town looks at night: tap the <b>moon</b>.
           </>
         ) : (
           <>
-            See the town by day: tap <b>☀ Day</b>.
+            See the town by day: tap the <b>sun</b>.
           </>
         )}{" "}
         {sound ? (

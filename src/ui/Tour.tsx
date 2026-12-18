@@ -54,10 +54,10 @@ export function Tour() {
 
   return (
     <section className={styles.panel} data-side={side} aria-label="Guided tour">
+      <p className={styles.tab} aria-hidden="true">
+        Aadit · tour
+      </p>
       <div aria-live="polite">
-        <p className={styles.count}>
-          Tour · {index + 1} of {stops.length}
-        </p>
         <h2 className={styles.title}>{stop.title}</h2>
         <p className={styles.text}>{stop.text}</p>
       </div>
@@ -77,24 +77,25 @@ export function Tour() {
             <Link className={styles.back} href="/work" onClick={() => tour.end()}>
               Recruiter view
             </Link>
-            <button type="button" className={styles.end} onClick={() => tour.end()}>
-              Close
-            </button>
           </>
         ) : (
           <button type="button" className={styles.next} onClick={() => step(index + 1)}>
             Next <span aria-hidden="true">▶</span>
           </button>
         )}
-        {!last && (
-          <button type="button" className={styles.end} onClick={() => tour.end()}>
-            End tour
-          </button>
-        )}
       </div>
-      <div className={styles.progress} aria-hidden="true">
-        <span style={{ width: `${((index + 1) / stops.length) * 100}%` }} />
-      </div>
+      <button type="button" className={styles.close} onClick={() => tour.end()} aria-label="End the tour">
+        ✕
+      </button>
+      {/* How far along: one pixel square per stop, filled up to this one. */}
+      <p className={styles.pips}>
+        <span className={styles.sr}>
+          Stop {index + 1} of {stops.length}
+        </span>
+        {stops.map((s, i) => (
+          <span key={s.href} className={styles.pip} data-on={i <= index} aria-hidden="true" />
+        ))}
+      </p>
     </section>
   );
 }
