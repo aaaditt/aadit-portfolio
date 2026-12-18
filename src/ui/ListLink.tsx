@@ -10,7 +10,10 @@ import styles from "./ListLink.module.css";
  * A visitor in a hurry is never more than one press from the facts.
  */
 export function ListLink() {
-  const plain = isListPage(usePathname());
+  const pathname = usePathname();
+  const plain = isListPage(pathname);
+  // Home has its own Recruiter view button in the panel, so the corner stays clear there.
+  if (pathname === "/") return null;
   return plain ? (
     <Link href="/" className={styles.link}>
       <span aria-hidden="true">◀</span> Back to the world

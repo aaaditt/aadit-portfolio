@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ABOUT, CV, contactHref, contactsReady } from "@/content/about";
 import { liveLinks, myPartFor, projectsIn, topWork } from "@/content/projects";
-import { HOME, SECTIONS } from "@/content/sections";
+import { SECTIONS } from "@/content/sections";
+
+const FULL_NAME = "Aadit Chandra";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -17,13 +19,17 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   const contacts = contactsReady();
   const dev = process.env.NODE_ENV === "development";
-  const places = SECTIONS.map((section) => ({ section, projects: projectsIn(section.id) })).filter((p) => p.projects.length > 0);
+  // Experience first, as a CV would have it, then what he built and designed.
+  const ORDER = ["events", "code", "design"];
+  const places = ORDER.map((id) => SECTIONS.find((s) => s.id === id)!)
+    .map((section) => ({ section, projects: projectsIn(section.id) }))
+    .filter((p) => p.projects.length > 0);
 
   return (
     <main className={styles.page}>
       <div className={styles.column}>
         <header className={styles.header}>
-          <h1 className={styles.name}>{HOME.title}</h1>
+          <h1 className={styles.name}>{FULL_NAME}</h1>
           <p className={styles.kicker}>Recruiter view</p>
           <p className={styles.lead}>{ABOUT.intro}</p>
           <dl className={styles.facts}>
@@ -81,7 +87,9 @@ export default function WorkPage() {
                     {p.sample && <span className={styles.sample}>Sample</span>}
                   </h3>
                   <p className={styles.meta}>
-                    {p.role} · {p.year} · {p.status}
+                    {/* "Held" is how a role is filed in the world; on a CV-like page the year says enough. */}
+                    {p.role} · {p.year}
+                    {p.section === "events" ? "" : ` · ${p.status}`}
                   </p>
                   <p className={styles.outcome}>{p.outcome}</p>
                   <MyPartLine part={myPartFor(p, dev)} />
@@ -98,6 +106,19 @@ export default function WorkPage() {
             </ul>
           </section>
         ))}
+
+        {contacts.length > 0 && (
+          <footer className={styles.footer}>
+            <h2 className={styles.placeName}>Get in touch</h2>
+            <ul className={styles.contacts}>
+              {contacts.map((c) => (
+                <li key={c.id}>
+                  <a href={contactHref(c)}>{c.id === "email" ? c.value : c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </footer>
+        )}
       </div>
     </main>
   );

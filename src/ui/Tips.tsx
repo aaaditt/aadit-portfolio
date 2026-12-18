@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useSound } from "@/audio/soundStore";
 import { useIntro } from "@/world/introStore";
 import { useTheme } from "./themeStore";
 import { TIPS_KEY, TIP_MS } from "./tipRule";
+import { useTour } from "./tourStore";
 import styles from "./BottomBar.module.css";
 
 function seen(): boolean {
@@ -25,6 +27,9 @@ export function Tips() {
   const sound = useSound();
   const current = useTheme();
   const [open, setOpen] = useState(false);
+  const touring = useTour() !== null;
+  const pathname = usePathname();
+  const [shownAt, setShownAt] = useState<string | null>(null);
 
   useEffect(() => {
     if (state !== "done" || seen()) return;
@@ -34,7 +39,10 @@ export function Tips() {
       // Storage can be blocked; then the tip may show again next time, which does no harm.
     }
     // Wait for the bar to rise into place first.
-    const show = window.setTimeout(() => setOpen(true), 900);
+    const show = window.setTimeout(() => {
+      setOpen(true);
+      setShownAt(window.location.pathname);
+    }, 900);
     const hide = window.setTimeout(() => setOpen(false), 900 + TIP_MS);
     return () => {
       window.clearTimeout(show);
@@ -42,28 +50,31 @@ export function Tips() {
     };
   }, [state]);
 
-  useEffect(() => {
-    if (open) document.documentElement.dataset.tips = "";
-    else delete document.documentElement.dataset.tips;
-  }, [open]);
+  // It gives way as soon as the visitor goes somewhere or starts the tour: one dark box at a time.
+  const visible = open && !touring && (shownAt === null || shownAt === pathname);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (visible) document.documentElement.dataset.tips = "";
+    else delete document.documentElement.dataset.tips;
+  }, [visible]);
+
+  if (!visible) return null;
   const other = current === "night" ? "day" : "night";
   return (
     <div className={styles.tip} role="status">
       <p>
         {other === "night" ? (
           <>
-            See how the town looks at night: tap <b>Night</b>.
+            See how the town looks at night: tap <b>☾ Night</b>.
           </>
         ) : (
           <>
-            See the town by day: tap <b>Day</b>.
+            See the town by day: tap <b>☀ Day</b>.
           </>
         )}{" "}
         {sound ? (
           <>
-            Sound is on; <b>Sound</b> mutes it.
+            Music starts with your first tap; the <b>speaker</b> mutes it.
           </>
         ) : (
           <>

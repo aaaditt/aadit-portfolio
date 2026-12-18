@@ -5,6 +5,8 @@ import { engine, sfx } from "./engine";
 
 let on = false;
 let ready = false;
+/** True for a moment after the first tap started the music, so that same tap on Sound does not stop it again. */
+let justWoke = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -23,7 +25,10 @@ function prepare() {
     const wake = () => {
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
-      if (on) engine.start();
+      if (!on) return;
+      engine.start();
+      justWoke = true;
+      window.setTimeout(() => (justWoke = false), 500);
     };
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
@@ -47,6 +52,11 @@ export const soundSetting = {
     notify();
   },
   toggle() {
+    // The visitor's very first tap was on Sound: it has just started the music, which is what they wanted.
+    if (justWoke && on) {
+      justWoke = false;
+      return;
+    }
     soundSetting.set(!soundSetting.get());
   },
 };

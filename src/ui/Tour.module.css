@@ -1,7 +1,7 @@
 /* The tour's panel: a dark card like the tip, above the bar, on the side the page leaves free. */
 .panel {
   position: fixed;
-  bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
+  top: calc(1rem + env(safe-area-inset-top, 0px));
   z-index: 30;
   width: min(24rem, calc(100vw - 2rem));
   padding: 0.95rem 1rem 0.9rem;
@@ -16,7 +16,10 @@
   left: 1.25rem;
 }
 
+/* About: low on the right, clear of his face and his speech bubble. */
 .panel[data-side="right"] {
+  top: auto;
+  bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
   right: 1.25rem;
 }
 
@@ -62,6 +65,9 @@
 .next,
 .back,
 .end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
   min-height: 36px;
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
@@ -87,6 +93,7 @@
 
 .end {
   margin-left: auto;
+  padding-inline: 0.3rem;
   border: 0;
   background: transparent;
   color: #c9c2b4;
@@ -116,20 +123,48 @@
   transition: width 0.3s ease;
 }
 
-/* On a phone the page's sheet rises from the bottom, so the tour sits at the top instead. */
+/* On a phone it is a compact strip at the top, so the character and the sheet keep the screen. */
 @media (max-width: 899px) {
   .panel,
   .panel[data-side] {
-    top: calc(4rem + env(safe-area-inset-top, 0px));
+    top: calc(0.6rem + env(safe-area-inset-top, 0px));
     bottom: auto;
-    left: 0.75rem;
-    right: 0.75rem;
+    left: 0.6rem;
+    right: 0.6rem;
     width: auto;
-    padding: 0.75rem 0.85rem;
+    padding: 0.55rem 0.75rem 0.6rem;
+  }
+
+  .title {
+    display: inline;
+    margin: 0 0 0 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .count {
+    display: inline;
   }
 
   .text {
-    font-size: 0.88rem;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .actions {
+    margin-top: 0.45rem;
+    gap: 0.4rem;
+  }
+
+  .next,
+  .back,
+  .end {
+    min-height: 32px;
+    padding: 0.3rem 0.7rem;
+  }
+
+  .progress {
+    margin-top: 0.5rem;
   }
 }
 
@@ -139,9 +174,3 @@
   }
 }
 
-/* The heading takes focus at each stop so screen readers announce it; it needs no ring for that. */
-.panel .title:focus,
-.panel .title:focus-visible {
-  outline: none;
-  box-shadow: none;
-}

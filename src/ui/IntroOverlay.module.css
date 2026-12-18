@@ -173,3 +173,12 @@
     animation: none;
   }
 }
+
+/* On a phone the caption would run into Skip intro, so it moves left of it and tightens. */
+@media (max-width: 599px) {
+  .caption {
+    margin-right: 7.5rem;
+    letter-spacing: 0.18em;
+    font-size: 0.72rem;
+  }
+}
