@@ -171,7 +171,8 @@ test("the top three are real, distinct projects", () => {
 });
 
 test("a draft 'my part' line shows only in local development, and is tagged there", () => {
-  const draft = PROJECTS.find((p) => p.myPartDraft)!;
+  // Built here rather than borrowed, so the test holds once every real line is confirmed.
+  const draft = { ...PROJECTS[0], myPart: "I wrote the parser.", myPartDraft: true };
   expect(myPartFor(draft, false)).toBeUndefined();
   expect(myPartFor(draft, true)).toEqual({ text: draft.myPart, draft: true });
   const confirmed = PROJECTS.find((p) => p.myPart && !p.myPartDraft)!;
