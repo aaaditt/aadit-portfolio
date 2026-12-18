@@ -55,6 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript>
           <style>{`.reveal { opacity: 1 !important; transform: none !important; }`}</style>
         </noscript>
+        {/* The first stop for the Tab key: straight to the words, past the world. */}
+        <a href="#content" className="skip-link">
+          Skip to content
+        </a>
         {/* The world and the bar read the URL, so they sit in Suspense and stay mounted between pages. */}
         <Suspense fallback={null}>
           <World />
@@ -63,7 +67,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SpeechBubble />
         <SheetCaption />
         <ValleyTags />
-        <div className="content">{children}</div>
+        <div className="content" id="content" tabIndex={-1}>
+          {children}
+        </div>
         <Suspense fallback={null}>
           <BottomBar />
         </Suspense>

@@ -77,6 +77,17 @@ export type Project = {
   video?: string;
   /** More pictures for its case file, each with a short caption. */
   gallery?: { src: string; caption: string }[];
+  /**
+   * What Aadit himself did, for a team project: interviewers always ask. A draft line (`myPartDraft`)
+   * shows only in local development, tagged, until he confirms it; the live site leaves it out.
+   */
+  myPart?: string;
+  myPartDraft?: boolean;
+  /**
+   * How it went, for the projects worth reading closely: the problem, the decisions, what did not
+   * work, and what comes next. Each line comes from the project's own report or README.
+   */
+  story?: { problem: string; decisions: string; failed: string; next?: string };
   /** A line that must be shown with it, such as a disclaimer. */
   notice?: string;
   /** Without it, he simply works at the exhibit. */
@@ -201,6 +212,12 @@ export const PROJECTS: Project[] = [
       "Built solo in 2.5 weeks: university-only Google sign-in, server-checked shots and anti-cheat, a live organiser dashboard, 127 automated and 26 browser tests, and a load test of 300 players at once.",
       "Afterwards I rebuilt the scoring from the real data, adjusting for how many hunters saw each character, and published a leaderboard with every player's breakdown. I also made the promo video and seven Instagram stories in code, and a real-time 3D follow-up, Meccha Arena.",
     ],
+    story: {
+      problem: "A game the whole campus could play for two days on their own phones, with nothing to install and only our students let in.",
+      decisions: "A new hunt every hour, so people came back across both days instead of playing once at the stall. University-only Google sign-in, and a server that checks every shot, so the leaderboard could be trusted.",
+      failed: "The first ranking favoured characters hidden in busy spots, and the first leaderboard did not show the two numbers behind each score, so the order looked wrong. I rebuilt the scoring from the real data and showed hiding + hunting = overall.",
+      next: "Fix and publish the scoring before the event, not after.",
+    },
     video: "/work/meccha/promo.mp4",
     gallery: [
       { src: "/work/meccha/hunt.jpg", caption: "The mechanical lab in 360°. Characters are hiding in it: can you see them?" },
@@ -230,13 +247,20 @@ export const PROJECTS: Project[] = [
     highlights: [
       { value: "0.991", label: "PR-AUC on 147 unseen radar scenes" },
       { value: "0.974", label: "PR-AUC on the independent xView3 set" },
-      { value: "87%", label: "match agreement" },
+      { value: "87%", label: "of radar matches agree with Global Fishing Watch, over 583 images" },
       { value: "300", label: "shadow-fleet tankers screened on the map" },
     ],
     details: [
       "Built with Abhishekh Verma for the NOVA Hackathon 2026, where it reached the national Grand Finale.",
       "The model finds ships in Sentinel-1 radar; the map matches them against public AIS tracking to screen 300 shadow-fleet tankers.",
     ],
+    myPart: "I wrote the code: the data pipeline, the radar models and the map.",
+    myPartDraft: true,
+    story: {
+      problem: "Since 2022 a shadow fleet of ageing tankers has kept sanctioned Russian oil moving by changing names, flags and radio identities. Oil traders want to know whether that hidden supply is rising or falling, and where it goes.",
+      decisions: "Follow every identity that carries a ship's IMO number, not just its current name, then find each tanker in Sentinel-1 radar from its AIS position. Every model is measured against data it never saw, and every result is published on the site.",
+      failed: "A test to tell loaded tankers from empty ones in radar scored 0.47 AUC on unseen ships, a coin toss. It failed the pass mark set in advance, so cargo is shown as unknown instead of guessed. The ship detector is also weaker near shore: 71% recall within 5 km of land.",
+    },
     links: [
       { label: "Live site", href: "https://ghost-fleet.vercel.app" },
       { label: "Pitch video", href: "https://ghost-fleet.vercel.app/watch.html" },
@@ -262,6 +286,8 @@ export const PROJECTS: Project[] = [
       { value: "83%", label: "on cities the model never saw" },
       { value: "96%", label: "the exact weekday, across 33 cities" },
     ],
+    myPart: "I built the data pipeline, the models and the interactive site.",
+    myPartDraft: true,
     links: [
       { label: "Live site", href: "https://groundtruth-seismic.vercel.app" },
       { label: "Video", href: "https://groundtruth-seismic.vercel.app/watch.html" },
@@ -288,6 +314,7 @@ export const PROJECTS: Project[] = [
       { value: "80%", label: "smaller chartering teams, projected" },
       { value: "6", label: "AI modules, from matching to compliance" },
     ],
+    myPart: "I led the team of eight and was first author of the research paper, presented to CS faculty in May 2025.",
     links: [
       { label: "Live demo", href: "https://ai-ship-chartering.vercel.app" },
       { label: "Code", href: "https://github.com/aaaditt/ai-ship-chartering" },
@@ -312,6 +339,14 @@ export const PROJECTS: Project[] = [
       { value: "24/24", label: "demo legs: on-device matches the server" },
       { value: "Real", label: "Meta glasses footage in the HUD demo" },
     ],
+    myPart: "I wrote the code: the routing model, the offline app and the glasses demo.",
+    myPartDraft: true,
+    story: {
+      problem: "Map apps optimise for distance. For a wheelchair user the shortest route is often impassable, even though OpenStreetMap already records kerbs, steps and step-free access, and guidance stops inside stations and wherever the signal drops.",
+      decisions: "Score every street for each traveller (wheelchair, cane, low vision) and explain each route in plain words, with a realistic ETA and how far to trust the data. The same model runs on the phone, so a whole day works offline.",
+      failed: "The glasses camera is not wired up yet: the phone camera stands in, while audio already reaches the glasses. Crowd reports are self-declared, so they cannot be trusted at scale yet.",
+      next: "A native bridge to the glasses camera through Meta's toolkit, device checks for crowd reports, and trip sharing with caregivers.",
+    },
     links: [
       { label: "Live site", href: "https://baseera-gules.vercel.app" },
       { label: "Code", href: "https://github.com/aaaditt/basar" },
@@ -495,6 +530,21 @@ export const getProject = (section: string, id: string) => PROJECTS.find((p) => 
 
 /** A project's links that are ready to follow. Ones marked `soon` are left out, not shown greyed. */
 export const liveLinks = (project: Project) => project.links.filter((l) => !l.soon).map(({ label, href }) => ({ label, href }));
+
+/** The three to show someone with a minute to spare, in order: on the home screen and atop the list. */
+export const TOP_WORK = ["meccha-campus", "baseera", "ghost-fleet"] as const;
+
+export const topWork = () => TOP_WORK.map((id) => PROJECTS.find((p) => p.id === id)!);
+
+/**
+ * A project's "my part" line as this build may show it: a confirmed line always, a draft only in
+ * local development (tagged there, so it gets checked), never on the live site.
+ */
+export function myPartFor(project: Project, dev: boolean): { text: string; draft: boolean } | undefined {
+  if (!project.myPart) return undefined;
+  if (project.myPartDraft && !dev) return undefined;
+  return { text: project.myPart, draft: Boolean(project.myPartDraft) };
+}
 
 /** The one link to offer first, beside the facts. */
 export const mainLink = (project: Project) => liveLinks(project)[0];

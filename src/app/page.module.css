@@ -55,7 +55,7 @@
 }
 
 .hint {
-  margin-top: 0.35rem;
+  margin-top: 0.6rem;
   font-size: 0.95rem;
   color: var(--panel-soft);
 }
@@ -63,7 +63,7 @@
 /* A plate in the theme's panel colour behind the smaller text, so it reads over any part of the world. */
 .plate {
   display: inline-block;
-  max-width: 24rem;
+  max-width: 27rem;
   padding: 0.9rem 1rem 1rem;
   background: var(--panel);
   border: 2px solid var(--card-edge);
@@ -71,4 +71,46 @@
   transition:
     background-color var(--theme-fade) ease,
     border-color var(--theme-fade) ease;
+}
+
+/* The quick way in: two short rows of links under who he is. */
+.quick {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.quick a {
+  font-weight: 600;
+  color: var(--panel-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--panel-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.quick a:hover {
+  color: var(--panel-accent);
+}
+
+.quickLabel {
+  margin-right: 0.45rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--panel-soft);
+}
+
+.quick a {
+  white-space: nowrap;
+}
+
+/* On a phone the bar is right under the thumb, so the plate drops the hint and stays short. */
+@media (max-width: 899px) {
+  .hint {
+    display: none;
+  }
 }

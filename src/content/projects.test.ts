@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { EXHIBITS } from "../world/voxel/exhibitData";
-import { PROJECTS, exhibitFor, getProject, liveLinks, mainLink, neighbours, projectFor, projectsIn, whereIs } from "./projects";
+import { PROJECTS, TOP_WORK, exhibitFor, myPartFor, topWork, getProject, liveLinks, mainLink, neighbours, projectFor, projectsIn, whereIs } from "./projects";
 
 const SECTIONS = ["design", "code", "events"] as const;
 
@@ -163,4 +163,23 @@ test("an event says how many came, as a whole number of people", () => {
 
 test("each section has exactly one lead project", () => {
   for (const section of SECTIONS) expect(projectsIn(section).filter((p) => p.lead), section).toHaveLength(1);
+});
+
+test("the top three are real, distinct projects", () => {
+  expect(new Set(TOP_WORK).size).toBe(3);
+  for (const p of topWork()) expect(p, "a top-work id with no project").toBeDefined();
+});
+
+test("a draft 'my part' line shows only in local development, and is tagged there", () => {
+  const draft = PROJECTS.find((p) => p.myPartDraft)!;
+  expect(myPartFor(draft, false)).toBeUndefined();
+  expect(myPartFor(draft, true)).toEqual({ text: draft.myPart, draft: true });
+  const confirmed = PROJECTS.find((p) => p.myPart && !p.myPartDraft)!;
+  expect(myPartFor(confirmed, false)).toEqual({ text: confirmed.myPart, draft: false });
+});
+
+test("every story has its three parts written out", () => {
+  for (const p of PROJECTS.filter((p) => p.story)) {
+    for (const part of [p.story!.problem, p.story!.decisions, p.story!.failed]) expect(part.length, p.id).toBeGreaterThan(40);
+  }
 });

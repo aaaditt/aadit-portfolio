@@ -422,3 +422,65 @@
   border-right: 0;
   border-bottom: 2px solid var(--card-edge);
 }
+
+/* What he did on a team project, under the title. */
+.myPart {
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* Only ever seen in local development: a line still waiting for Aadit to confirm it. */
+.draft {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #3b2a00;
+  background: #ffd45c;
+  border: 1px dashed #8a6400;
+  vertical-align: 0.1em;
+}
+
+/* How it went: four short parts, two across on a wide panel. */
+.story {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--card-edge);
+}
+
+.storyTitle {
+  font-family: var(--font-display), monospace;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.storyParts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.2rem;
+  margin-top: 0.7rem;
+}
+
+.storyParts dt {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--panel-accent);
+}
+
+.storyParts dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 899px) {
+  .storyParts {
+    grid-template-columns: 1fr;
+  }
+}

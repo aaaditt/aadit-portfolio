@@ -113,3 +113,29 @@
   margin-top: 0.35rem;
   font-size: 0.92rem;
 }
+
+/* The three to read first, before everything else. */
+.start {
+  margin-top: 2rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border: 2px solid var(--card-edge);
+  box-shadow: 4px 4px 0 0 var(--card-shadow);
+}
+
+.startList {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.8rem;
+  padding-left: 1.3rem;
+}
+
+.startName {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.myPart {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}

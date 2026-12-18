@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { liveLinks, neighbours, type Project } from "@/content/projects";
+import { liveLinks, myPartFor, neighbours, type Project } from "@/content/projects";
 import type { Section } from "@/content/sections";
 import { Card } from "./Card";
 import { LoopVideo } from "./LoopVideo";
@@ -29,6 +29,7 @@ export function ProjectLink({ link }: { link: { label: string; href: string } })
 export function CaseFile({ section, project }: { section: Section; project: Project }) {
   const { previous, next, position, count } = neighbours(project);
   const links = liveLinks(project);
+  const myPart = myPartFor(project, process.env.NODE_ENV === "development");
 
   return (
     <Card wide>
@@ -42,6 +43,7 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
             {project.role} · {project.team} · {project.year}
             {project.event ? ` · ${project.event}` : ""}
           </p>
+          {myPart && <MyPart text={myPart.text} draft={myPart.draft} />}
         </div>
         {links.length > 0 && (
           <p className={styles.caseLinks}>
@@ -94,6 +96,7 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
           <WorkingAt project={project} />
         </div>
       </div>
+      {project.story && <Story story={project.story} />}
       {project.gallery && project.gallery.length > 0 && (
         <ul className={styles.gallery} aria-label="More pictures">
           {project.gallery.map((shot) => (
@@ -119,5 +122,40 @@ export function CaseFile({ section, project }: { section: Section; project: Proj
         </Link>
       </nav>
     </Card>
+  );
+}
+
+/** What Aadit himself did on a team project. A draft carries a tag, and only ever shows in local development. */
+export function MyPart({ text, draft }: { text: string; draft: boolean }) {
+  return (
+    <p className={styles.myPart}>
+      <strong>My part:</strong> {text}
+      {draft && <span className={styles.draft}>Draft: confirm before it goes live</span>}
+    </p>
+  );
+}
+
+/** How a project went, in four short headed parts: what a reviewer reads to see how he thinks. */
+function Story({ story }: { story: NonNullable<Project["story"]> }) {
+  const parts = [
+    { title: "The problem", text: story.problem },
+    { title: "Key decisions", text: story.decisions },
+    { title: "What didn't work", text: story.failed },
+    ...(story.next ? [{ title: "Next", text: story.next }] : []),
+  ];
+  return (
+    <section className={styles.story} aria-labelledby="how-it-went">
+      <h2 id="how-it-went" className={styles.storyTitle}>
+        How it went
+      </h2>
+      <dl className={styles.storyParts}>
+        {parts.map((part) => (
+          <div key={part.title}>
+            <dt>{part.title}</dt>
+            <dd>{part.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

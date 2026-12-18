@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ABOUT, contactHref, contactsReady } from "@/content/about";
-import { liveLinks, projectsIn } from "@/content/projects";
+import { liveLinks, myPartFor, projectsIn, topWork } from "@/content/projects";
 import { HOME, SECTIONS } from "@/content/sections";
 import styles from "./page.module.css";
 
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
  */
 export default function WorkPage() {
   const contacts = contactsReady();
+  const dev = process.env.NODE_ENV === "development";
   const places = SECTIONS.map((section) => ({ section, projects: projectsIn(section.id) })).filter((p) => p.projects.length > 0);
 
   return (
@@ -34,6 +35,23 @@ export default function WorkPage() {
           )}
         </header>
 
+        <section className={styles.start} aria-labelledby="work-start">
+          <h2 id="work-start" className={styles.placeName}>
+            Start here
+          </h2>
+          <p className={styles.placeBlurb}>Three projects, if you only have a minute.</p>
+          <ol className={styles.startList}>
+            {topWork().map((p) => (
+              <li key={p.id}>
+                <a href={`/${p.section}/${p.id}`} className={styles.startName}>
+                  {p.title}
+                </a>
+                <p className={styles.outcome}>{p.outcome}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {places.map(({ section, projects }) => (
           <section key={section.id} className={styles.place} aria-labelledby={`work-${section.id}`}>
             <h2 id={`work-${section.id}`} className={styles.placeName}>
@@ -51,6 +69,7 @@ export default function WorkPage() {
                     {p.role} · {p.year} · {p.status}
                   </p>
                   <p className={styles.outcome}>{p.outcome}</p>
+                  <MyPartLine part={myPartFor(p, dev)} />
                   <p className={styles.itemLinks}>
                     {liveLinks(p).map((link) => (
                       <a key={link.label} href={link.href}>
@@ -66,5 +85,16 @@ export default function WorkPage() {
         ))}
       </div>
     </main>
+  );
+}
+
+/** What he did on a team project; a draft is tagged, and only shows in local development. */
+function MyPartLine({ part }: { part: ReturnType<typeof myPartFor> }) {
+  if (!part) return null;
+  return (
+    <p className={styles.myPart}>
+      <strong>My part:</strong> {part.text}
+      {part.draft && <span className={styles.sample}>Draft: confirm</span>}
+    </p>
   );
 }
